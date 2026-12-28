@@ -1,4 +1,5 @@
 <!-- CHECKPOINT v5.64: proyektil tak beku saat stun, ougis pemain=rival, partikel map dibetulkan -->
+<!-- CHECKPOINT v5.65: Ultimate Rival 8 karakter, partikel bergelombang, telegraph bos, kesulitan ramah anak -->
 <!-- CHECKPOINT v5.63: EffectPool independen, resetAllEffects, loading 0.6s antar arena -->
 <!-- CHECKPOINT v5.62: modul efek Arena 3D (js/ui-effect-skill.js, js/ui-map-stage.js). Kode v5.61.3 di bawah tidak diubah -->
 <!-- CHECKPOINT v5.61: blur dan posisi tengah Ganti Lobby, Mode Berbicara tanpa blur, Pilih Karakter ringkas (landscape), menu lobby ringkas (potret), Achievement dipindah ke Pengaturan. Fitur v5.60 tetap utuh. -->
@@ -1900,7 +1901,6 @@ function hurt(dmg){
   if(P.inv>0) return;
   if(P.C.id==='erling'&&P.skill>0) tampilHit('parry',P.x,1.4,-.6);
   if(P.C.id==='erling'&&P.skill>0){ P.absorb+=dmg; P.inv=.5; SU.tameng(); floatText('Tertahan '+P.absorb,P.x,2.9,0,'#9fe8ff'); return; }
-  if(save.mudah) dmg=Math.ceil(dmg*.5);
   P.hp-=dmg; P.inv=1.1; P.hurtBlink=1.1; G.combo=0; SFX.hurt(); floatText('-'+dmg,P.x,2.2,0,'#ff5a4a');
 }
 
@@ -1940,7 +1940,7 @@ function serang(type,lanes){
 }
 function startBoss(){
   G.phase='boss'; const S=STAGES[G.stage-1];
-  const kali=save.susah?1.25:save.mudah?.7:1;
+  const kali=save.susah?.95:save.mudah?.65:.8;
   boss={m:buildBoss(G.stage), hp:S.hp*kali, max:S.hp*kali, state:'enter', t:2, count:0, lane:1, flash:0, burn:0, pattern:0, summoned:0};
   boss.m.position.set(0,0,-45); scene.add(boss.m);
   say(true,'Halo, '+(save.name||'Kurir')+'! Aku akan mengambil paketmu!'); say(true,'Hahaha, serahkan paketnya!',2600); say(false,'Jangan harap!',4200);
@@ -2363,7 +2363,7 @@ let lama=-1; function dialogMenang(){ let i; do{ i=Math.floor(Math.random()*MENA
 // [CHECKPOINT MODULE: ARENA_DAMAGE] shield / break / finisher
 const jarak=()=>Math.hypot(boss.m.position.x-P.x,boss.m.position.z-P.z);
 function hantam(d,o={}){
-  if(!boss||boss.hp<=0||G.state!=='play') return false; const b=boss, p=b.m.position; b.flash=.1; d*=save.susah?1.3:save.mudah?.85:1; efekTanah(o);
+  if(!boss||boss.hp<=0||G.state!=='play') return false; const b=boss, p=b.m.position; b.flash=.1; efekTanah(o);
   if(o.stun&&b.brk>0) b.brk+=1;
   if(b.sh>0){ b.sh-=d; floatText(String(Math.round(d)),p.x+rand(-.8,.8),3.2,p.z,'#fff');
     if(b.sh<=0){ if(!G.test) save.breaks=(save.breaks||0)+1; b.sh=0; b.brk=4; G.slow=.9; G.hitstop=.18; G.guncang=.6; tel.splice(0).forEach(t=>lepasA(t.g)); cincin(p.x,p.z,8,0xffffff,.7); toast('BREAK!',1.5); noise(.5,.5,900); tone(90,.6,'sawtooth',.25,-50); } }
@@ -2506,7 +2506,7 @@ const TULANG=[
   ['ULTIMATE: Duri Tulang',()=>{ acak(9,2,.9,20,0xe6dcc0,2.8); tone(900,.1,'sawtooth',.2,-600); ulang(4,2,()=>{ if(A.kroco.length>=4||!boss) return; const g=buildMinion(4,'basic'); g.position.set(P3().x+rand(-3,3),0,P3().z+rand(-3,3)); scene.add(g); A.kroco.push({g,umur:9,cd:0}); },1); return 2.4; }]];
 function seranganBos(){
   const list=[POHON,GOLEM,SALJU,TULANG][G.stage-1]; let i=boss.pattern++%3; if(i===2&&G.stage===3&&A.es>0) i=0; const [nama,f]=list[i];
-  $('bossTip').textContent=nama+' · dash keluar area merah'; const d=f(); boss.wind=d; boss.t=d+(save.susah?.6:save.mudah?2:1.2);
+  $('bossTip').textContent=nama+' · dash keluar area merah'; const d=f(); boss.wind=d; boss.t=d+1.2;
 }
 function gantiSenjata(){ const w=boss.m.userData.weapons; if(!w) return; boss.senjata=((boss.senjata||0)+1)%3; w.forEach(x=>x.visible=false); w[[0,2,1][boss.senjata]].visible=true; toast('Bos ganti senjata: '+['Pedang','Kapak','Tongkat'][boss.senjata],2); }
 function updateBos(dt){
@@ -3356,7 +3356,7 @@ const ub515=updateBos; updateBos=function(dt){ const r=G.rahasia; if(!r) return 
   if(A.debu) A.debu.rotation.y+=dt*.05;
   for(let i=FX.length-1;i>=0;i--){ const e=FX[i]; e.t+=dt; const k=Math.min(1,e.t/e.umur); e.f(k,dt); if(!boss||G.state!=='play') return; if(k>=1){ FX.splice(i,1); lepasA(e.o); if(e.selesai) e.selesai(); } }
   b.flash=Math.max(0,(b.flash||0)-dt); m.traverse(o=>{ const e=o.material&&o.material.emissive; if(e){ if(!o.userData.e0) o.userData.e0=e.clone(); if(b.flash>0) e.setRGB(.8,.8,.8); else e.copy(o.userData.e0); } });
-  if(P.racun>0&&(P.rt-=dt)<=0){ P.rt+=1; P.racun--; const rc=P.ultT>0?(P.C.id==='erling'?5:0):9; P.hp-=rc; floatText('-'+rc+' RACUN',P.x,2.6,P.z,'#b45cff'); burst(P.x,1.4,P.z,0x8cdd30,7,2); burst(P.x,1.8,P.z,0x9b4dff,5,1.5); }
+  if(P.racun>0&&(P.rt-=dt)<=0){ P.rt+=1; P.racun--; const rc=Math.ceil((P.ultT>0?(P.C.id==='erling'?5:0):9)*KS565().dmg); P.hp-=rc; floatText('-'+rc+' RACUN',P.x,2.6,P.z,'#b45cff'); burst(P.x,1.4,P.z,0x8cdd30,7,2); burst(P.x,1.8,P.z,0x9b4dff,5,1.5); }
   const U=m.userData; if(U.t){ b.pipih=Math.max(0,(b.pipih||0)-dt); const q=Math.sin(b.pipih/.35*Math.PI)*.25; U.t.scale.set(1+q,1-q,1+q); U.t.rotation.z=b.state==='idle'?Math.sin(G.t*6)*.06:U.t.rotation.z*.85; const maju=b.state==='dorong'?Math.sin((1-Math.max(0,b.t)/.45)*Math.PI)*2.2:0; const k=Math.min(1,dt*18), M=THREE.MathUtils.lerp, putar=b.state==='putar'; U.tinju.forEach((g,i)=>{ const sisi=i?1:-1; g.position.z=M(g.position.z,.4+(i?-maju*.4:maju)+(b.state==='idle'?Math.sin(G.t*3+i*3)*.25:0),k); g.position.x=M(g.position.x,sisi*(putar?3:2.1),k); g.position.y=M(g.position.y,putar?2.3:b.state==='charge'||b.state==='lompat'?3.3:1.9,k); g.rotation.y=M(g.rotation.y,maju?-sisi*.5:0,k); }); U.t.rotation.x=M(U.t.rotation.x,putar?.18:maju?.22:0,k); }
   if(b.brk>0){ b.brk-=dt; p.y=0; if(b.brk<=0){ b.sh=b.shMax; b.state='idle'; b.t=1; } return; }
   if(b.stun>0){ b.stun-=dt; return; }
@@ -4194,7 +4194,7 @@ function bentuk(j,c){ const g=new THREE.Group();
 // proyektil: gerak(t,dt,g) mengatur posisi; damage sekali per fase
 function proyektil(j,c,x,z,dur,gerak,d,o={}){ const g=ambil(j,c); g.position.set(x,1.1,z); if(o.s) g.scale.setScalar(o.s); let kena=0;
   return fx(g,dur,(t,dt)=>{ gerak(t,dt,g); if(o.putar) g.rotation.y+=dt*12; const fase=o.balik&&t>dur/2?2:1; if(kena<fase&&jarak(g)<(o.r||1)){ kena=fase; luka(d,o.stun); } }); }
-const lurus=(j,c,x,z,a,v,d,o)=>{ const g=proyektil(j,c,x,z,1.8,(t,dt,g)=>{ g.position.x+=Math.sin(a)*v*dt; g.position.z+=Math.cos(a)*v*dt; },d,o); g.rotation.y=a; return g; };
+const lurus=(j,c,x,z,a,v,d,o)=>{ const g=proyektil(j,c,x,z,1.8,(t,dt,g)=>{ g.position.x+=Math.sin(a)*v*dt; g.position.z+=Math.cos(a)*v*dt; },d,o); g.rotation.y=a; window.intiPutih&&intiPutih(g); return g; };
 const BP={}, ambil=(j,c)=>{ const a=BP[j+c]||(BP[j+c]=[]); let g=a.find(o=>!o.parent); if(!g){ g=bentuk(j,c); if(a.length<24) a.push(g); } g.position.set(0,0,0); g.rotation.set(0,0,0); g.scale.setScalar(1); return g; };
 const boom=(j,c,p,a,d,o)=>proyektil(j,c,p.x,p.z,1.6,(t,dt,g)=>{ const k=t/1.6, s=Math.sin(k*Math.PI)*11; g.position.set(THREE.MathUtils.lerp(p.x,boss.m.position.x,k*k)+Math.sin(a)*s,1.1,THREE.MathUtils.lerp(p.z,boss.m.position.z,k*k)+Math.cos(a)*s); },d,{...o,putar:1,balik:1});
 const lambung=(j,c,p,x,z,dur,r,d,s=1)=>{ const x0=p.x,z0=p.z, g=ambil(j,c); g.scale.setScalar(s); tanda(x,z,dur,{r,d}); fx(g,dur,t=>{ const k=Math.min(1,t/dur); g.position.set(x0+(x-x0)*k,1.2+Math.sin(k*Math.PI)*4-k*.7,z0+(z-z0)*k); }); nanti35(dur,()=>{ cincin(x,z,r,c,.5); burst(x,.4,z,c,14,7); }); };
@@ -4273,9 +4273,9 @@ rival531=function(b,p,dx,dz,l,hadap,dt){ dt=Math.min(dt,.05); const id=J[G.rahas
   if(s.fase==='diam'){ p.y=0; b.m.rotation.y=hadap; const ideal=['eja','rahma','dori','kevin'].includes(id)?8:5, v=l>ideal+1?4:l<ideal-2?-2:0; [p.x,p.z]=dalam(p.x+dx/l*v*dt,p.z+dz/l*v*dt);
     const n=Math.sin(G.t*(v?9:2.5)); pose(c,v?n*.6:n*.06,v?-n*.6:-n*.06,0,k);
     if((s.cd-=dt)<=0){ let i; if(s.ult<=0&&!(b.susanoo>0)){ i=4; s.ult=murka?20:28; } else do{ i=1+(Math.random()*3|0); }while(i===s.last);
-      s.last=i; s.m=K[i]; s.fase='siap'; s.t=0; $('bossTip').textContent=s.m[0]; cincin(p.x,p.z,i===4?4:2.4,K[0],s.m[1]); window.sfx37&&sfx37(id,i===4); } return; }
+      s.last=i; s.m=K[i].slice(); s.m[1]=Math.max(.9,s.m[1]); s.fase='siap'; s.t=0; window.telRival&&telRival(b,s,id,i===4); $('bossTip').textContent=s.m[0]; cincin(p.x,p.z,i===4?4:2.4,K[0],s.m[1]); window.sfx37&&sfx37(id,i===4); } return; }
   s.t+=dt;
-  if(s.fase==='siap'){ b.m.rotation.y=hadap; const q=Math.min(1,s.t/s.m[1]), e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2; pose(c,-e,-2.6*e,-.22*e,k); if(s.t>=s.m[1]){ s.fase='aksi'; s.t=0; s.m[3](b,p); window.sfx37&&sfx37(id,s.last===4); } }
+  if(s.fase==='siap'){ b.m.rotation.y=hadap; const q=Math.min(1,s.t/s.m[1]), e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2; pose(c,-e,-2.6*e,-.22*e,k); if(s.t>=s.m[1]){ s.fase='aksi'; s.t=0; window.bidikRival?bidikRival(s,()=>s.m[3](b,p),p,id):s.m[3](b,p); window.sfx37&&sfx37(id,s.last===4); } }
   else if(s.fase==='aksi'){ const e=1-Math.pow(1-Math.min(1,s.t/.35),3), L=THREE.MathUtils.lerp; pose(c,L(-1,.5,e),L(-2.6,.6,e),L(-.22,.4,e),1-Math.exp(-dt*25)); b.m.rotation.x*=Math.exp(-dt*10); if(s.t>=s.m[2]){ s.fase='pulih'; s.t=0; } }
   else { b.m.rotation.x*=Math.exp(-dt*10); p.y=THREE.MathUtils.lerp(p.y,0,k); pose(c,0,0,0,k); if(s.t>=.45){ s.fase='diam'; s.cd=murka?.6:1.3; } } };
 const ub=updateBos; updateBos=function(dt){ const b=boss; ub(dt); if(!b||boss!==b||G.state!=='play') return; const d=Math.min(dt,.05); if(b.susanoo>0) b.susanoo-=d;
@@ -5355,5 +5355,21 @@ html body:not(.ngobrol) #menu>.panel:not(#talk):not(#petaPanel) #menuInfo:not(#_
 </script>
 
 
+<script>
+// [CHECKPOINT MODULE: KESULITAN_565] ramah anak kelas 5 SD
+function KS565(){ return save.susah?{dmg:.85,sh:1,jeda:1,ult:0,heal:0}:save.mudah?{dmg:.5,sh:.65,jeda:1.4,ult:.35,heal:.08}:{dmg:.7,sh:.8,jeda:1.2,ult:.2,heal:0}; }
+(()=>{
+const h=hurt; hurt=function(d){ return h(Math.max(1,Math.round(d*KS565().dmg))); };
+const ub=updateBos; updateBos=function(dt){ const b=boss, K=KS565(); if(!b) return ub(dt);
+  if(!b.k565&&b.shMax){ b.k565=1; b.shMax*=K.sh; b.sh=Math.min(b.sh*K.sh,b.shMax); }
+  if(b.brk>0){ if(!b.heal565){ b.heal565=1; if(K.heal&&P.hp>0&&P.hp<P.C.hp){ const n=Math.round(P.C.hp*K.heal); P.hp=Math.min(P.C.hp,P.hp+n); floatText('+'+n+' HP',P.x,2.8,P.z,'#7dff9a'); } } } else b.heal565=0;
+  const t=b.t, cd=b.r35&&b.r35.cd; ub(dt); if(boss!==b) return;
+  if(b.t>t+.05){ const w=Math.max(0,b.wind||0); b.t=w+(b.t-w)*K.jeda; }
+  if(b.r35&&cd!==undefined&&b.r35.cd>cd+.05) b.r35.cd*=K.jeda; };
+let lastE=0; const up=update; update=function(dt){ up(dt); if(!P||G.state!=='play') return; const K=KS565();
+  if(P.energy>lastE) P.energy=Math.min(100,P.energy+(P.energy-lastE)*K.ult); lastE=P.energy;
+  if(P.c3>0) P.c3=Math.max(0,P.c3-Math.min(dt,.05)*K.ult); };
+})();
+</script>
 <script defer src="js/ui-effect-skill.js"></script>
 <script defer src="js/ui-map-stage.js"></script>

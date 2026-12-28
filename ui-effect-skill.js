@@ -1,3 +1,4 @@
+// CHECKPOINT v5.65: telegraph bos, hantaman 2 lapis, Ultimate Rival 8 karakter
 // CHECKPOINT v5.64: hitstop maks .04, triggerOugis(charId,isRival), efek megah, bersihkan garis map
 // CHECKPOINT v5.63: EffectPool independen, resetAllEffects, loading 0.6s, cut-in baru, gurita Rahma
 // CHECKPOINT v5.62 — lapisan efek ARENA 3D (tidak mengubah mekanik lama)
@@ -10,7 +11,7 @@ const after=(t,f)=>timers.push({t,f});
 function Pool(max){
   const m=new T.InstancedMesh(new T.TetrahedronGeometry(1),new T.MeshBasicMaterial(),max), d=new T.Object3D(), c=new T.Color(), L=[]; let n=0;
   m.frustumCulled=false; d.scale.setScalar(0); d.updateMatrix(); for(let i=0;i<max;i++){ m.setMatrixAt(i,d.matrix); m.setColorAt(i,c); L.push({t:0}); } scene.add(m);
-  const api={ emit(x,y,z,w,o={}){ const i=n++%max, q=L[i]; Object.assign(q,{x,y,z,vx:0,vy:0,vz:0,g:0,s:.12,sx:1,sy:1,b:0,life:.7},o); q.t=q.life; m.setColorAt(i,c.set(w)); m.instanceColor.needsUpdate=true; },
+  const api={ mesh:m, emit(x,y,z,w,o={}){ const i=n++%max, q=L[i]; Object.assign(q,{x,y,z,vx:0,vy:0,vz:0,g:0,s:.12,sx:1,sy:1,b:0,life:.7},o); q.t=q.life; m.setColorAt(i,c.set(w)); m.instanceColor.needsUpdate=true; },
     update(dt){ L.forEach((q,i)=>{ if(q.t<=0) return; q.t-=dt; q.vy-=q.g*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.z+=q.vz*dt; if(q.y<.05){ q.y=.05; q.vy*=-q.b; }
       const s=q.t>0?q.s*Math.min(1,q.t/q.life*2):0; d.position.set(q.x,q.y,q.z); d.scale.set(s*q.sx,s*q.sy,s); d.rotation.set(q.sx>1?0:q.t*6,0,q.sx>1?0:q.t*4); d.updateMatrix(); m.setMatrixAt(i,d.matrix); }); m.instanceMatrix.needsUpdate=true; },
     clear(){ L.forEach(q=>q.t=Math.min(q.t,.001)); this.update(.01); } };
@@ -95,14 +96,38 @@ Object.entries(KATA).forEach(([id,t])=>OUGI_DATA[id][0]=t);
 window.triggerOugis=function(charId,isRival=false){
   if(!isRival){ if(save.cutin===false){ ougi(P.C); lepasUltimate(); } else mulaiCutin(); return; }
   const C=CHARS.find(c=>c.id===charId); if(!C) return; beku(.5);
-  if(save.cutin===false) return;
+  if(save.cutin===false){ toast('Rival '+C.name+': '+KATA[C.id],1.5); return; }
   const d=bangunCutin(C,.5); d.classList.add('rival'); d.querySelector('.judul b').textContent='Rival '+C.name+' · '+OUGI_KHAS[C.id].julukan;
   setTimeout(()=>d.remove(),520); };
 const h0=hantam;
 hantam=function(d,o){ const r=h0.apply(this,arguments); if(r!==false&&rival()&&ok()&&cdSub<=0&&!(boss.brk>0)&&Math.random()<.2){ cdSub=7; substitusi(); } return r; };
 const jr=jurus; jurus=function(n){ const c=P&&[P.c1,P.c2,P.c3].join(); const r=jr(n); if(ok()&&c!==[P.c1,P.c2,P.c3].join()) megah(P.x,P.z,J[P.C.id][3],.7); return r; };
-// garis/serpihan bawaan Lembah Batu & Dataran Tulang dihapus
-const bs=buatSuasana; buatSuasana=function(st){ bs(st); const S=SUASANA; if(!S||(st!==2&&st!==4)) return; if(S.im){ S.g.remove(S.im); S.im=null; } S.angin.forEach(a=>S.g.remove(a.m)); S.angin.length=0; };
+// [CHECKPOINT MODULE: TELEGRAPH_565] telegraph >=.9 dtk, hantaman 2 lapis, shockwave elips
+const warnaC=w=>new T.Color(w).getHex();
+function hantaman(x,z,w,r=3){ w=warnaC(w);
+  const e=fx(.55,x,.18,z,k=>{ e.scale.set((.3+k)*r,1,(.3+k)*r*.65); e.children.forEach(m=>m.material.opacity=1-k*k); });
+  add(e,'ring',w,1.12,1.12,3,0,0,0,.99).rotation.x=Math.PI/2; add(e,'ring',0xffffff,.92,.92,1.5,0,.02,0,.99).rotation.x=Math.PI/2;
+  const s=fx(.32,x,1.3,z,k=>{ s.rotation.y=k*4; s.scale.setScalar(.5+k*.7); s.children.forEach(m=>m.material.opacity=1-k); });
+  add(s,'arc',w,r,r,1,0,0,0,.95).rotation.x=-1.571; add(s,'arc',0xffffff,r*.82,r*.82,1,0,.04,0,.99).rotation.x=-1.571;
+  spray(x,.3,z,[w,0xffffff],8,5,{s:.18}); }
+const td=tanda; tanda=function(x,z,dur,o){ td(x,z,Math.max(.9,dur),o); const t=tel[tel.length-1]; if(!t) return;
+  const geo=o.r?new T.CircleGeometry(o.r,40):new T.PlaneGeometry(o.w,o.p).translate(0,o.p/2,0);
+  const l=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0xfff27a})); geo.dispose(); l.rotation.x=Math.PI/2; l.position.y=.05; t.g.add(l); };
+const ut=updateTanda; updateTanda=function(dt){ const lama=tel.slice(); ut(dt); if(G.state!=='play') return;
+  lama.forEach(t=>{ if(tel.includes(t)) return; const o=t.o, j=o.r?0:o.p*.55; hantaman(t.x+Math.sin(o.a||0)*j,t.z+Math.cos(o.a||0)*j,GLOW[G.stage-1],o.r?o.r*1.2:Math.max(2.5,o.w*1.4)); }); };
+// gelinding & putaran bos: diberi ancang-ancang .9 dtk
+const ubt=updateBos; updateBos=function(dt){ const b=boss;
+  if(b&&!(b.brk>0)) ['roll','spin'].forEach(n=>{ const q=b[n]; if(!q||q.siap) return; q.siap=1; b[n]=0; b.wind=Math.max(b.wind||0,.9); b.t=Math.max(b.t,2.1); const p=b.m.position;
+    const g=fx(.9,p.x,.12,p.z,k=>g.scale.setScalar(.4+.6*k)); add(g,'disc',0xff1212,4.8,4.8,1,0,0,0,.45).rotation.x=-1.571; add(g,'ring',0xfff27a,4.8,4.8,2).rotation.x=1.571;
+    after(.9,()=>{ if(boss===b&&!(b.brk>0)) b[n]=q; }); });
+  ubt(dt); };
+window.telRival=function(b,s,id,ulti){ const p=b.m.position, w=warnaC(J[id][3]), aim=s.aim={x:P.x,z:P.z}, dur=s.m[1];
+  const g=fx(dur,p.x,.14,p.z,k=>{ if(boss!==b) return; if(k<.55){ aim.x=P.x; aim.z=P.z; } g.position.set(p.x,.14,p.z); g.rotation.y=Math.atan2(aim.x-p.x,aim.z-p.z); isi.scale.z=Math.max(.01,k)*12; isi.position.z=isi.scale.z/2; });
+  add(g,'box',0xff1212,2.6,.02,12,0,0,6,.3); const isi=add(g,'box',0xff3020,2.4,.03,.1,0,.02,0,.6); [-1.3,1.3].forEach(x=>add(g,'box',0xfff27a,.12,.05,12,x,.03,6));
+  add(g,'ring',w,ulti?3.6:2.2,ulti?3.6:2.2,3).rotation.x=1.571;
+  if(ulti){ megah(p.x,p.z,w,1.4); triggerOugis(id,true); } };
+window.bidikRival=function(s,f,p,id){ const x=P.x,z=P.z,a=s.aim; if(a){ P.x=a.x; P.z=a.z; } try{ f(); } finally{ P.x=x; P.z=z; } const q=a||P, dx=q.x-p.x, dz=q.z-p.z, l=Math.hypot(dx,dz)||1, j=Math.min(l,3); hantaman(p.x+dx/l*j,p.z+dz/l*j,J[id][3],s.last===4?5:3); };
+window.intiPutih=function(g){ const L=[]; g.traverse(m=>m.isMesh&&L.push(m)); L.forEach(m=>{ const c=new T.Mesh(m.geometry,new T.MeshBasicMaterial({color:0xffffff,side:2,depthTest:false,transparent:true,opacity:.9})); c.scale.setScalar(.5); c.renderOrder=5; m.add(c); }); };
 // ===== LOOP =====
 const K=window.KNFX={Pool,duel,wajah:{},ok};
 let aura=0, brkLama=false;
@@ -110,7 +135,7 @@ const up=update;
 update=function(raw){ const dt=Math.min(raw,.05); if(tahan>0){ tahan-=dt; return; } up(dt);
   if(!ok()) return;
   const r=rival()&&boss.r35; if(r){ const id=G.rahasia.id, q=boss.m.position, f=r.fase+r.last;
-    if(f!==tipLama){ tipLama=f; if(r.fase==='siap'){ megah(q.x,q.z,J[id][3],r.last===4?1.4:.6); if(r.last===4) triggerOugis(id,true); } else if(r.fase==='aksi') megah(q.x,q.z,J[id][3],1); } } const b=boss, p=b.m.position; cdSub-=dt; aura-=dt;
+    if(f!==tipLama){ tipLama=f; if(r.fase==='siap'){ megah(q.x,q.z,J[id][3],r.last===4?1.4:.6); } else if(r.fase==='aksi') megah(q.x,q.z,J[id][3],1); } } const b=boss, p=b.m.position; cdSub-=dt; aura-=dt;
   if(aura<=0){ aura=.12; if(b.roll||b.spin){ ring(p.x,p.z,0xff8a1f,3,.3); spray(p.x,.3,p.z,0xb2a494,4,3); }
     if(!G.rahasia&&G.stage===4&&b.hp<b.max*.4) spray(p.x+rnd(-1,1),rnd(.5,3),p.z,[0x7a0a14,0x3a0208],2,1,{g:-3,s:.25}); }
   const br=b.brk>0; if(br&&!brkLama){ spray(p.x,2.5,p.z,[0xffffff,0xffd84a],24,9); const s=$('shBar').parentNode; s.animate&&s.animate([{filter:'brightness(4)',transform:'scale(1.15)'},{filter:'none',transform:'none'}],450); } brkLama=br;
