@@ -1,3 +1,4 @@
+<!-- CHECKPOINT v5.64: proyektil tak beku saat stun, ougis pemain=rival, partikel map dibetulkan -->
 <!-- CHECKPOINT v5.63: EffectPool independen, resetAllEffects, loading 0.6s antar arena -->
 <!-- CHECKPOINT v5.62: modul efek Arena 3D (js/ui-effect-skill.js, js/ui-map-stage.js). Kode v5.61.3 di bawah tidak diubah -->
 <!-- CHECKPOINT v5.61: blur dan posisi tengah Ganti Lobby, Mode Berbicara tanpa blur, Pilih Karakter ringkas (landscape), menu lobby ringkas (potret), Achievement dipindah ke Pengaturan. Fitur v5.60 tetap utuh. -->
@@ -1819,12 +1820,16 @@ function useSkill(){
   if(save.cutin===false){ ougi(P.C); lepasUltimate(); return; }
   mulaiCutin();
 }
-function mulaiCutin(){
-  const C=P.C, [kata,warna]=OUGI_DATA[C.id], d=document.createElement('div');
-  d.className='cutin'; d.style.setProperty('--d',CUTIN_DURASI+'s'); d.style.setProperty('--w',warna);
+function bangunCutin(C,durasi){
+  const [kata,warna]=OUGI_DATA[C.id], d=document.createElement('div');
+  d.className='cutin'; d.style.setProperty('--d',durasi+'s'); d.style.setProperty('--w',warna);
   d.innerHTML='<div class="garis"></div><div class="bar-h a"></div><div class="bar-h b"></div><div class="pita">'+face(C.id)+'<div class="kalimat"></div></div><div class="judul"><b></b><span></span></div><div class="silau"></div>';
   d.querySelector('.kalimat').textContent=kata; d.querySelector('.judul b').textContent=C.name+' · '+OUGI_KHAS[C.id].julukan; hiasOugi(d,C.id); d.querySelector('.judul span').textContent=C.skill;
   document.body.appendChild(d);
+  return d;
+}
+function mulaiCutin(){
+  const C=P.C, d=bangunCutin(C,CUTIN_DURASI);
   // sembunyikan benda dekat pemain supaya tidak menghalangi kamera
   const tutup=items.filter(e=>!e.dead&&Math.abs(e.m.position.z)<8); tutup.forEach(e=>e.m.visible=false);
   CI={t:0,mulai:performance.now(),el:d,tutup,sisi:P.lane===2?-1:1,jeda:false};
@@ -4274,9 +4279,11 @@ rival531=function(b,p,dx,dz,l,hadap,dt){ dt=Math.min(dt,.05); const id=J[G.rahas
   else if(s.fase==='aksi'){ const e=1-Math.pow(1-Math.min(1,s.t/.35),3), L=THREE.MathUtils.lerp; pose(c,L(-1,.5,e),L(-2.6,.6,e),L(-.22,.4,e),1-Math.exp(-dt*25)); b.m.rotation.x*=Math.exp(-dt*10); if(s.t>=s.m[2]){ s.fase='pulih'; s.t=0; } }
   else { b.m.rotation.x*=Math.exp(-dt*10); p.y=THREE.MathUtils.lerp(p.y,0,k); pose(c,0,0,0,k); if(s.t>=.45){ s.fase='diam'; s.cd=murka?.6:1.3; } } };
 const ub=updateBos; updateBos=function(dt){ const b=boss; ub(dt); if(!b||boss!==b||G.state!=='play') return; const d=Math.min(dt,.05); if(b.susanoo>0) b.susanoo-=d;
-  if(b.stun>0||b.brk>0) return;
+  // v5.64: proyektil & VFX yang sudah keluar selalu jalan; hanya serangan BARU yang ditahan stun
+  for(const e of E.slice()){ if(!E.includes(e)) continue; e.t+=d; e.f(e.t,d); if(e.t>=e.dur&&E.includes(e)){ E.splice(E.indexOf(e),1); buang(e.g); } if(G.state!=='play') return; }
+  if(boss!==b||b.stun>0||b.brk>0) return;
   for(const q of T.slice()){ const i=T.indexOf(q); if(i>=0&&(q.t-=d)<=0){ T.splice(i,1); q.f(); } }
-  for(const e of E.slice()){ if(!E.includes(e)) continue; e.t+=d; e.f(e.t,d); if(e.t>=e.dur&&E.includes(e)){ E.splice(E.indexOf(e),1); buang(e.g); } if(G.state!=='play') return; } };
+};
 const hm=hantam; hantam=function(d,o){ if(boss&&boss.susanoo>0) d=Math.ceil(d*.5); return hm(d,o); };
 const b0=bersihArena; bersihArena=function(){ bersih(); b0(); };
 const c0=cleanupArena; cleanupArena=function(x){ bersih(); c0(x); };
