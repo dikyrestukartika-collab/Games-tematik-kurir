@@ -1,3 +1,4 @@
+// CHECKPOINT v5.67: tekstur batu Romawi kuno (area luar, lantai, dinding, pilar, tangga)
 // CHECKPOINT v5.66: 1 Arena 3D Universal (Boss Fight & Rival Duel), aura otomatis, bara obor + debu berjeda, ikut shadowMode
 // CHECKPOINT v5.65: siklus gelombang partikel
 // CHECKPOINT v5.64: tema ikut arena yang tampil, tanpa ranting diam, kabut bergerak
@@ -13,7 +14,26 @@ const duel=()=>!!(G.rahasia&&G.rahasia.t==='rival');
 // [CHECKPOINT MODULE: ARENA_UNIVERSAL]
 // geometri & material dibuat sekali lalu dipakai ulang tiap masuk arena
 const cache={}, ambil=(k,f)=>cache[k]||(cache[k]=f());
-const batu=c=>ambil('s'+c,()=>new T.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+// [CHECKPOINT MODULE: TEKSTUR_567] digambar di kanvas, tanpa file gambar
+function kanvas(ukuran,gambar,rx=1,ry=1){ const c=document.createElement('canvas'); c.width=c.height=ukuran; gambar(c.getContext('2d'),ukuran);
+  const tx=new T.CanvasTexture(c); tx.wrapS=tx.wrapT=T.RepeatWrapping; tx.repeat.set(rx,ry); tx.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); return tx; }
+const bintik=(g,w,n)=>{ for(let i=0;i<n;i++){ g.fillStyle=Math.random()<.5?'rgba(70,52,30,.22)':'rgba(255,248,225,.25)'; g.fillRect(Math.random()*w,Math.random()*w,rnd(1,4),rnd(1,4)); } };
+const retakan=(g,x,y,panjang)=>{ let a=rnd(0,6.28); g.beginPath(); g.moveTo(x,y); for(let i=0;i<6;i++){ a+=rnd(-.8,.8); x+=Math.cos(a)*panjang/6; y+=Math.sin(a)*panjang/6; g.lineTo(x,y); } g.lineWidth=2; g.strokeStyle='rgba(75,55,35,.55)'; g.stroke(); };
+// batu polos berserat untuk pilar, tangga, bibir panggung
+const serat=()=>ambil('serat',()=>kanvas(256,(g,w)=>{ g.fillStyle='#f1ece2'; g.fillRect(0,0,w,w); bintik(g,w,900); for(let i=0;i<5;i++) retakan(g,rnd(20,236),rnd(20,236),rnd(30,80)); }));
+// susunan balok: dipakai untuk dinding panggung
+const balok=()=>ambil('balok',()=>kanvas(512,(g,w)=>{ g.fillStyle='#8a775a'; g.fillRect(0,0,w,w);
+  for(let j=0;j<4;j++) for(let i=-1;i<4;i++){ const x=i*128+(j%2)*64, t=Math.floor(rnd(-18,18)); g.fillStyle=`rgb(${220+t},${204+t},${172+t})`; g.fillRect(x+4,j*128+4,120,120); g.fillStyle='rgba(255,250,230,.4)'; g.fillRect(x+4,j*128+4,120,8); }
+  bintik(g,w,1400); },24,1));
+// jalan batu Romawi untuk area luar, sedikit rumput di sela batu
+const jalanBatu=()=>ambil('jalan',()=>kanvas(512,(g,w)=>{ g.fillStyle='#6f6a48'; g.fillRect(0,0,w,w);
+  for(let i=0;i<420;i++){ g.fillStyle=Math.random()<.5?'#7f8c4c':'#5f6e3a'; g.fillRect(rnd(0,w),rnd(0,w),rnd(2,6),rnd(3,9)); }
+  const n=5, u=w/n, titik=[]; for(let j=0;j<n;j++) for(let i=0;i<n;i++) titik.push([i*u+rnd(-12,12),j*u+rnd(-12,12)]);
+  const sudut=(i,j)=>{ const [x,y]=titik[((j+n)%n)*n+(i+n)%n]; return [x+Math.floor(i/n)*w,y+Math.floor(j/n)*w]; };
+  for(let j=-1;j<=n;j++) for(let i=-1;i<=n;i++){ const q=[sudut(i,j),sudut(i+1,j),sudut(i+1,j+1),sudut(i,j+1)], cx=(q[0][0]+q[2][0])/2, cy=(q[0][1]+q[2][1])/2, k=(((i+n)%n)*7+((j+n)%n)*13)%5*9;
+    g.beginPath(); q.forEach(([x,y],h)=>g[h?'lineTo':'moveTo'](cx+(x-cx)*.91,cy+(y-cy)*.91)); g.closePath(); g.fillStyle=`rgb(${168+k},${152+k},${122+k})`; g.fill(); g.lineJoin='round'; g.lineWidth=7; g.strokeStyle='rgba(235,220,185,.35)'; g.stroke(); }
+  bintik(g,w,2200); for(let i=0;i<14;i++) retakan(g,rnd(30,480),rnd(30,480),rnd(30,70)); },12,12));
+const batu=(c,peta)=>ambil('s'+c+(peta?peta.name:''),()=>new T.MeshStandardMaterial({color:c,map:peta?peta():serat(),roughness:1,flatShading:true}));
 const nyala=(c,o,tambah)=>ambil('n'+c+o+!!tambah,()=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:2,blending:tambah?T.AdditiveBlending:T.NormalBlending}));
 const kotak=(w,h,d)=>ambil('b'+[w,h,d],()=>new T.BoxGeometry(w,h,d));
 const tabung=(a,b,h,s=10)=>ambil('c'+[a,b,h,s],()=>new T.CylinderGeometry(a,b,h,s));
@@ -28,6 +48,12 @@ function teksturLantai(halus){ return ambil('t'+halus,()=>{
   // ubin melingkar berselang-seling
   [[120,200,10],[200,290,16],[290,350,20],[420,512,28]].forEach(([r0,r1,n],j)=>{ for(let i=0;i<n;i++){ const a=(i+j*.5)/n*TAU, b=a+TAU/n;
     g.beginPath(); g.arc(M,M,r1,a,b); g.arc(M,M,r0,b,a,true); g.closePath(); const t=Math.floor(rnd(-12,12)); g.fillStyle=`rgb(${198+t},${180+t},${146+t})`; g.fill(); g.lineWidth=4; g.strokeStyle='#8d7a5c'; g.stroke(); } });
+  bintik(g,1024,5000); for(let i=0;i<40;i++){ const a=rnd(0,TAU), r=rnd(140,490); retakan(g,M+Math.cos(a)*r,M+Math.sin(a)*r,rnd(25,70)); }
+  // pita meander (kunci Romawi) di tepi
+  lingkaran(462,44,'#a8936c');
+  for(let i=0;i<64;i++){ g.save(); g.translate(M,M); g.rotate(i/64*TAU); g.translate(0,-462); g.beginPath();
+    [[-22,14],[-22,-14],[16,-14],[16,6],[-6,6],[-6,-3],[5,-3]].forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](x,y)); g.moveTo(-22,14); g.lineTo(23,14); g.lineWidth=5; g.strokeStyle='#ecdcb0'; g.stroke(); g.restore(); }
+  lingkaran(486,5,'#7d6a4a'); lingkaran(438,5,'#7d6a4a');
   // combat zone tengah: bintang 8 sudut
   g.beginPath(); g.arc(M,M,120,0,TAU); g.fillStyle='#d9c9a3'; g.fill();
   lingkaran(120,9,'#8d7a5c'); lingkaran(98,4,'#a8905f');
@@ -49,8 +75,8 @@ function arenaUniversal(){
   const terima=m=>{ m.receiveShadow=mode!=='mati'; return m; }, lempar=m=>{ m.castShadow=mode==='normal'; return m; };
   const datar=(geo,mat,y)=>{ const m=pasang(g,geo,mat,0,y,0); m.rotation.x=-Math.PI/2; return m; };
   // tanah, dinding panggung, lantai berukir (y <= 0 agar lantai es & tanda bahaya tetap di atas)
-  terima(datar(ambil('tanah',()=>new T.CircleGeometry(60,48)),batu(0x7d8a55),-1.6));
-  pasang(g,ambil('dinding',()=>new T.CylinderGeometry(R+1.4,R+2,1.6,48,1,true)),batu(0x8f7f63),0,-.82,0);
+  terima(datar(ambil('tanah',()=>new T.CircleGeometry(60,48)),batu(0xffffff,jalanBatu),-1.6));
+  pasang(g,ambil('dinding',()=>new T.CylinderGeometry(R+1.4,R+2,1.6,48,1,true)),batu(0xffffff,balok),0,-.82,0);
   const halus=mode==='normal';
   terima(datar(ambil('lantai',()=>new T.CircleGeometry(R+1.4,64)),ambil('ml'+halus,()=>new T.MeshStandardMaterial({map:teksturLantai(halus),roughness:1})),0));
   // bibir batu di tepi
@@ -62,6 +88,7 @@ function arenaUniversal(){
   [158,202,112,248,58,302].forEach((d,i)=>{ const a=d*Math.PI/180, depan=i>3, h=depan?2.2:6, p=group(g,Math.sin(a)*(R+1),0,Math.cos(a)*(R+1)); p.rotation.y=a+Math.PI; // +z lokal menghadap tengah
     terima(pasang(p,kotak(1.9,.6,1.9),batu(0x9a8a6e),0,.3,0));
     lempar(pasang(p,tabung(.6,.72,h),batu(0xc2b294),0,.6+h/2,0));
+    for(let k=0;k<10;k++){ const s=k*Math.PI/5; pasang(p,tabung(.07,.08,h-.5,5),batu(0xd6c8aa),Math.sin(s)*.66,.6+h/2,Math.cos(s)*.66); }
     lempar(pasang(p,kotak(1.7,.45,1.7),batu(0x9a8a6e),0,.8+h,0));
     pasang(p,tabung(.55,.3,.5),batu(0x5a4030),0,1.25+h,0); api3(p,0,1.45+h,0);
     obor.push([p.position.x,2+h,p.position.z]);
