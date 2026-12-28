@@ -1,3 +1,4 @@
+<!-- CHECKPOINT v5.66: Kai (Pirate Swordsman) - profil, Rival Bos 3 jurus + ULT, cut-in. Moveset pemain menunggu spesifikasi -->
 <!-- CHECKPOINT v5.64: proyektil tak beku saat stun, ougis pemain=rival, partikel map dibetulkan -->
 <!-- CHECKPOINT v5.65: Ultimate Rival 8 karakter, partikel bergelombang, telegraph bos, kesulitan ramah anak -->
 <!-- CHECKPOINT v5.63: EffectPool independen, resetAllEffects, loading 0.6s antar arena -->
@@ -325,7 +326,7 @@ const $ = id => document.getElementById(id);
 const rand = (a,b) => a + Math.random()*(b-a);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const GEO = {}, MAT = {};
-const CHARACTER_AURA={dito:0xd97706,eja:0x65a30d,rahma:0xe11d48,dori:0x0284c7,pigo:0xb91c1c,kevin:0xea580c,erling:0x2563eb,kenzo:0x141018};
+const CHARACTER_AURA={dito:0xd97706,eja:0x65a30d,rahma:0xe11d48,dori:0x0284c7,pigo:0xb91c1c,kevin:0xea580c,erling:0x2563eb,kenzo:0x141018,kai:0x0891b2};
 function geo(key, make){ return GEO[key] || (GEO[key] = make()); }
 function mat(color, o={}){
   const key = color + '|' + JSON.stringify(o);
@@ -368,7 +369,8 @@ const CHARS = [
   {id:'pigo', name:'Pigo', role:'Berat', hp:130, dmg:3, range:3.4, cd:.5, skin:0xf49aa0, leg:0x33262a, shoe:0x26222a, shirt:0xf6f2ea, skill:'RASAKAN KEKUATANKU', desc:'Damage besar, ayunan lebih lambat.', lock:'Kalahkan bos Stage 2'},
   {id:'kevin', name:'Kevin', role:'Api / Area', hp:100, dmg:2, range:14, cd:.42, skin:0x29232d, leg:0x25222b, shoe:0x1b1b20, shirt:0x2b2731, skill:'Hujan Bola Api', desc:'Bola api dari jauh.', lock:'Kalahkan bos Stage 3'},
   {id:'erling', name:'Erling', role:'Tank', hp:160, dmg:2, range:3.2, cd:.32, skin:0xe6e1d6, leg:0xd9d3c5, shoe:0xc9c2b2, shirt:0x4b86c9, skill:'Benteng Bintang', desc:'Nyawa paling tebal, pedang dan perisai.', lock:'Kalahkan bos Stage 4'},
-  {id:'kenzo', name:'Kenzo', role:'Samurai Hitam', hp:100, dmg:2, range:3.8, cd:.19, skin:0x17161c, leg:0x17161c, shoe:0x101014, shirt:0x1c1b22, skill:'Tebasan Iaijutsu Maut', desc:'Katana cepat dengan serangan kritis.', lock:'Buka 4 karakter lain'}
+  {id:'kenzo', name:'Kenzo', role:'Samurai Hitam', hp:100, dmg:2, range:3.8, cd:.19, skin:0x17161c, leg:0x17161c, shoe:0x101014, shirt:0x1c1b22, skill:'Tebasan Iaijutsu Maut', desc:'Katana cepat dengan serangan kritis.', lock:'Buka 4 karakter lain'},
+  {id:'kai', name:'Kai', role:'Pirate Swordsman', hp:110, dmg:2, range:3.6, cd:.22, skin:0xd99a6c, leg:0x1c1a1e, shoe:0xe8e4da, shirt:0x8e2440, skill:'Badai Samudra', desc:'Pendekar pedang bajak laut. Jurus: Tebasan Lautan, Langkah Ombak, Pasang Surut, Pusaran Jangkar.', lock:'Moveset pemain menyusul, saat ini hadir sebagai Rival', segera:true}
 ];
 // [CHECKPOINT MODULE: PROFIL]
 const BLOCKED_WORDS=['anjing','anjir','anj','bangsat','babi','kontol','memek','ngentot','goblok','tolol','bajingan','kampret','asu','jancok','perek','lonte','kafir','aseng','fuck','shit','bitch','nigger','nigga','asshole','retard','chink'];
@@ -521,7 +523,16 @@ function buildChar(id){
     box(g,0x3a0d12,.08,.34,.08, 0,0,0); box(g,0x7d828f,.2,.05,.2, 0,.2,0); box(g,0x30333d,.045,1.25,.11, 0,.85,0,{rim:0x5a6080}); box(g,0xd8dbe4,.02,1.25,.03, 0,.85,.065,{glow:.3});
     const s=box(rig,0x101016,.1,1.15,.1, -.45,.66,-.1); s.rotation.x=1.0;
   }
-  if(!u.smoke){ const w={dito:0xe8862f,eja:0x8fd43a,rahma:0xe0503a,dori:0x4aa8e8,pigo:0xe8869a,kevin:0xff6a1e,erling:0x4a7fe0}[id];
+  if (id==='kai') {
+    ball(head,0x1d2140,.6,.36,.58, 0,.24,-.05); ball(head,0x1d2140,.26,.34,.26, 0,.68,-.2); ball(head,0xb3261e,.17,.07,.17, 0,.52,-.16);
+    [-1,1].forEach(q=>box(head,0x1d2140,.13,.5,.3, q*.54,-.05,0));
+    box(head,0x4f6b2a,1.12,.2,.1, 0,.24,.47); ball(head,0xf4ecd8,.09,.08,.04, 0,.24,.53); [-.7,.7].forEach(r=>{ box(head,0xf4ecd8,.24,.03,.02, 0,.24,.535).rotation.z=r; });
+    box(rig,0x4f6b2a,.62,.14,.5, 0,.72,0); box(rig,0xf1ead8,.18,.45,.04, .18,1.05,.4);
+    box(rig,0x5a1420,.1,1.1,.1, -.45,.66,-.12).rotation.x=1.05;
+    const g=group(weapon,0,0,0); g.rotation.x=1.15;
+    box(g,0x4a2a1a,.07,.32,.07, 0,0,0); box(g,0xd9a53a,.2,.05,.2, 0,.19,0); box(g,0xe6ebf0,.045,1.25,.11, 0,.83,0,{glow:.3}); box(g,0x41d9ff,.02,1.2,.03, 0,.83,.07,{glow:1});
+  }
+  if(!u.smoke){ const w={kai:0x22d3ee,dito:0xe8862f,eja:0x8fd43a,rahma:0xe0503a,dori:0x4aa8e8,pigo:0xe8869a,kevin:0xff6a1e,erling:0x4a7fe0}[id];
     if(w) u.smoke=Array.from({length:7},()=>ball(root,w,.2,.2,.2, 0,.3,0,{op:.28})); }
   if(u.smoke) u.smoke.forEach((p,i)=>p.material=mat(id==='kenzo'&&i%3===0?0xdc2626:CHARACTER_AURA[id],{op:.34,glow:id==='kenzo'?.15:.55}));
   root.userData = u;
@@ -840,7 +851,7 @@ const SU={
 };
 const SUARA_AWAL={dito:()=>{ tone(55,.35,'sawtooth',.16,30); desis(.3,.14,'bandpass',300,1500); tone(70,.7,'sawtooth',.14,110,.35); }, // tarik tali lalu meraung
   eja:()=>gitar(165,1.4), rahma:()=>{ SU.percik(); SU.percik(); }, dori:()=>SU.gedebuk(), pigo:()=>SU.golok(), kevin:()=>{ SU.bara(); desis(1,.2,'lowpass',200,1200); },
-  erling:()=>SU.tameng(), kenzo:()=>{ desis(.5,.1,'bandpass',1500,6000); SU.katana(); }};
+  erling:()=>SU.tameng(), kai:()=>{ desis(.6,.12,'lowpass',300,2400); SU.katana(); }, kenzo:()=>{ desis(.5,.1,'bandpass',1500,6000); SU.katana(); }};
 function suaraUlti(dt){ // bunyi selama ultimate berlangsung
   P.sfxT=(P.sfxT||0)-dt; if(P.sfxT>0) return;
   const id=P.C.id;
@@ -990,7 +1001,7 @@ function checkAch(){
 // [CHECKPOINT MODULE: LOBBY_LEGENDARIS]
 let previewLegend=false, dekor=null;
 function isAllContentCompleted(){
-  return CHARS.every(c=>charOpen(c.id,true)) && [1,2,3,4].every(n=>save.cleared.includes(n)) && ACH.every(a=>(save.ach||[]).includes(a[0]));
+  return CHARS.every(c=>c.segera||charOpen(c.id,true)) && [1,2,3,4].every(n=>save.cleared.includes(n)) && ACH.every(a=>(save.ach||[]).includes(a[0]));
 }
 const isLegendaryLobbyActive=()=>isDevMode()?previewLegend:isAllContentCompleted();
 function rayakan(){
@@ -1763,9 +1774,10 @@ function attack(){
   else if(boss&&Math.abs(boss.m.position.x-P.x)<2.4&&-boss.m.position.z<C.range+1.2) hitBoss(crit&&C.id==='kenzo'?40/BALANCE_CONFIG.boss:BALANCE_CONFIG.hit[C.id]*(finisher?1.7:1)*(crit?1.8:1)*(buff?2.5:1),crit);
 }
 // [CHECKPOINT MODULE: OUGI_CUTIN] tidak mem-pause game
-const OUGI_DATA={dito:['Minggir! Paket mau lewat!','#e8862f'],eja:['Dengar baik-baik, ini soloku!','#5a9e1f'],rahma:['Cicipi sate guritaku!','#d8432f'],dori:['Surat kilat, wajib diterima!','#2f80c8'],pigo:['TEMANKU AKAN DATANG','#c45b6a'],kevin:['Terbakarlah dalam apiku!','#b3261e'],erling:['Akulah sang kesatria!','#2a5caa'],kenzo:['Satu tebasan... selesai.','#3a1018']};
+const OUGI_DATA={kai:['Badai samudra, telan semuanya!','#0e8fb0'],dito:['Minggir! Paket mau lewat!','#e8862f'],eja:['Dengar baik-baik, ini soloku!','#5a9e1f'],rahma:['Cicipi sate guritaku!','#d8432f'],dori:['Surat kilat, wajib diterima!','#2f80c8'],pigo:['TEMANKU AKAN DATANG','#c45b6a'],kevin:['Terbakarlah dalam apiku!','#b3261e'],erling:['Akulah sang kesatria!','#2a5caa'],kenzo:['Satu tebasan... selesai.','#3a1018']};
 // [CHECKPOINT MODULE: OUGI_KHAS] julukan, hiasan, gerak (jatuh/naik/lintas), tebas, kamera [jarak,tinggi]
 const OUGI_KHAS={
+  kai:{julukan:'PIRATE SWORDSMAN',isi:['●','⚓','〰'],warna:['#7ff0ff','#e879f9'],gerak:'naik',tebas:'#7ff0ff',kam:[1.1,.8]},
   dito:{julukan:'KURIR NEKAT',isi:['▰','⚙','▰'],warna:['#d9a866','#ffc83d'],gerak:'lintas',kam:[1,1]},
   eja:{julukan:'ROCKER PETIR',isi:['♪','♫','⚡'],warna:['#d9ff4a','#ffe04a'],gerak:'naik',kam:[1,.55]},
   rahma:{julukan:'PENARI GURITA',isi:['✿','❀','✦'],warna:['#ffc83d','#ff9ab0'],gerak:'jatuh',kam:[1.05,1.1]},
@@ -1794,6 +1806,7 @@ function poseOugi(id,k){
 }
 function face(id){
   const [skin,hair,extra]={
+    kai:['#d99a6c','#1d2140','<path d="M14 24Q12 8 30 12Q32-4 46 6Q42 12 44 14q8 2 6 12Z" fill="#1d2140"/><path d="M9 23h46v8H9Z" fill="#4f6b2a"/><circle cx="32" cy="27" r="3.5" fill="#f4ecd8"/>'],
     dito:['#f6c29a','#e8762a','<path d="M10 28Q32-6 54 28Z" fill="#b3261e"/><path d="M24 12v14M40 12v14M14 22h36" stroke="#222" stroke-width="3"/>'],
     eja:['#f6c29a','#7dc53a','<path d="M10 26L12 4l10 12 8-16 8 15 13-11-2 22Z" fill="#7dc53a"/><path d="M20 44l2-5 2 5-5-3h6Z" fill="#111"/>'],
     rahma:['#f6c29a','#d8432f','<circle cx="32" cy="8" r="9" fill="#d8432f"/><path d="M11 32Q14 8 32 13q18-5 21 19Q40 20 11 32Z" fill="#d8432f"/>'],
@@ -2222,8 +2235,8 @@ function renderChars(){
   CHARS.forEach(c=>{ const b=document.createElement('button'); b.textContent=c.name; b.className=(c.id===viewChar?'on ':'')+(charOpen(c.id)?'':'lock'); b.onclick=()=>{ viewChar=c.id; setPreview(c.id); renderChars(); }; G0.appendChild(b); });
   const c=CHARS.find(x=>x.id===viewChar), open=charOpen(c.id);
   $('cName').textContent=c.name+' · '+c.role;
-  $('cDesc').textContent=c.desc+' Skill: '+c.skill+'.'+(open?'':' Terkunci: '+c.lock+'.');
-  $('cPick').disabled=!open; $('cPick').textContent=open?(save.char===c.id?'Dipakai':'Pakai'):'Terkunci';
+  $('cDesc').textContent=c.desc+' Skill: '+c.skill+'.'+(open&&!c.segera?'':' Terkunci: '+c.lock+'.');
+  $('cPick').disabled=!open||!!c.segera; $('cPick').textContent=open?(save.char===c.id?'Dipakai':'Pakai'):'Terkunci';
 }
 function renderStages(test){
   $('stTitle').textContent=test?'Mode Uji Bos':'Pilih stage';
@@ -2332,7 +2345,7 @@ function kataHit(j,x,y,z){
 // [CHECKPOINT MODULE: ARENA_DATA] v5.1 solo
 const R=18, A={on:false}, ori={startStage,clearRun,useSkill,belah:belahLayar,hitBoss,lepasUltimate,updateCutin,update,move,attack,startBoss,anim:animChar};
 // [cd skill1, cd skill2, cd ultimate, warna, jangkauan basic]
-const J={kenzo:[5,10,20,'#ff1f2e',3.5],dito:[4.5,8,18,'#ffa51f',3.6],eja:[5,9,22,'#d9ff4a',11],rahma:[6,10,20,'#ff6a8a',11],dori:[5,10,22,'#8fd4ff',11],pigo:[5,8.5,20,'#ff5a3a',3.6],kevin:[5,9,22,'#ff7a1f',11],erling:[6,8,24,'#4aa8ff',3.8]};
+const J={kai:[5,9,22,'#22d3ee',3.6],kenzo:[5,10,20,'#ff1f2e',3.5],dito:[4.5,8,18,'#ffa51f',3.6],eja:[5,9,22,'#d9ff4a',11],rahma:[6,10,20,'#ff6a8a',11],dori:[5,10,22,'#8fd4ff',11],pigo:[5,8.5,20,'#ff5a3a',3.6],kevin:[5,9,22,'#ff7a1f',11],erling:[6,8,24,'#4aa8ff',3.8]};
 const fxA=[], tel=[], antre=[];
 function lepasA(m){ scene.remove(m); }
 function cincin(x,z,r,warna,dur=.45){ const m=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:warna,transparent:true,side:2,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(x,.12,z); scene.add(m); fxA.push({m,t:0,dur,f:k=>{ m.scale.setScalar(.2+r*k); m.material.opacity=1-k; }}); }
@@ -2764,7 +2777,7 @@ const up54=update; update=function(dt){
 };
 const hud54=()=>{ if(!(A.on&&G.state==='play'&&P&&P.palu>0)) barE.style.display='none'; }; setInterval(hud54,300);
 // Info karakter
-const INFO={ dito:['Kurir muda bersemangat, lulusan sekolah setempat, mengantar paket dengan gergaji andalannya.','Ayunan jarak dekat','Terjang tebas','Putaran angin 2x','Lompat terjang gergaji multi-hit'],
+const INFO={ kai:['Pendekar pedang bajak laut penguasa ombak.','Tebasan Lautan','Pasang Surut','Pusaran Jangkar','Badai Samudra (ultimate)'], dito:['Kurir muda bersemangat, lulusan sekolah setempat, mengantar paket dengan gergaji andalannya.','Ayunan jarak dekat','Terjang tebas','Putaran angin 2x','Lompat terjang gergaji multi-hit'],
  eja:['Rocker petir yang membawa musik ke arena.','Gelombang dari gitar','Rentetan melodi','Melodi merah, lalu lempar gitar (wajib diambil)','Dua speaker menyemburkan melodi'],
  rahma:['Kurir jarak jauh penyuka permen gurita.','Tembakan jarak jauh','Rentetan permen gurita','Permen hijau, stun','Gurita raksasa meledak'],
  dori:['Agen surat berjas rapi.','Lempar surat','Lempar koper 2x','Dokumen raksasa, stun','Dua agen menembaki bos'],
@@ -3119,7 +3132,7 @@ function percikGergaji(besar){ const g=group(scene,P.x,0,P.z);
 const dito59=ULT.dito; ULT.dito=()=>{ dito59(); ulang(11,.18,i=>percikGergaji(i===10||i%4===3),.42); };
 
 // [CHECKPOINT MODULE: v5.9_JAMINAN_VFX_SFX] setiap serangan 8 karakter punya isyarat visual + suara
-const WARNA59={dito:0xffa51f,eja:0xc04bff,rahma:0xff5f8a,dori:0x8fd4ff,pigo:0xff4f7a,kevin:0xff6a1f,erling:0x4aa8ff,kenzo:0xff1f2e};
+const WARNA59={kai:0x22d3ee,dito:0xffa51f,eja:0xc04bff,rahma:0xff5f8a,dori:0x8fd4ff,pigo:0xff4f7a,kevin:0xff6a1f,erling:0x4aa8ff,kenzo:0xff1f2e};
 const BUNYI59={dito:()=>SU.gergaji(), eja:()=>gitar(220,.22,.07), rahma:()=>{ tone(620,.12,'sine',.13,500); tone(930,.1,'sine',.08,300,.05); }, dori:()=>desis(.14,.3,'highpass',1800,6000),
   pigo:()=>SU.golok(), kevin:()=>SU.bara(), erling:()=>SU.katana(), kenzo:()=>SU.katana()};
 function isyarat(level){ const id=P.C.id, c=WARNA59[id], [x,z]=[P.x+Math.sin(P.face),P.z+Math.cos(P.face)];
@@ -3614,7 +3627,7 @@ const ub0=updateBos; updateBos=function(dt){ const b=boss; b.runtun=b.runtun||0;
 const bersih0=bersihArena; bersihArena=function(){ fx.splice(0).forEach(e=>buang(e.g)); const b=boss; if(b){ b.leap&&selesaiLompat(b); buang(b.bintang); b.bintang=null; if(b.fov0){ camera.fov=b.fov0; camera.updateProjectionMatrix(); } } bersih0(); };
 
 // glow tepi layar saat Ultimate
-const WARNA={kevin:'#ff6a00',kenzo:'#7c3aed',erling:'#38bdf8',eja:'#facc15',dito:'#4ade80',pigo:'#ef4444',rahma:'#f472b6',dori:'#60a5fa'};
+const WARNA={kai:'#22d3ee',kevin:'#ff6a00',kenzo:'#7c3aed',erling:'#38bdf8',eja:'#facc15',dito:'#4ade80',pigo:'#ef4444',rahma:'#f472b6',dori:'#60a5fa'};
 const lepas0=lepasUltimate; lepasUltimate=function(){ const c=WARNA[P.C.id]||'#fff', d=document.createElement('div');
   d.className='fx'; d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:15;box-shadow:inset 0 0 70px 22px '+c+(P.C.id==='erling'?',inset 0 0 24px 8px #facc15':''); document.body.appendChild(d);
   d.animate([{opacity:0},{opacity:.95,offset:.2},{opacity:0}],{duration:480,fill:'forwards'}).onfinish=()=>d.remove(); lepas0(); };
@@ -3696,7 +3709,7 @@ const hurtA=hurt; hurt=function(d){ if(!(A.on&&boss&&boss.murka&&P)) return hurt
   const x=Math.round(d*1.25), imun=P.imun; if(d<20&&x>=20) P.imun=Math.max(P.imun||0,.01); hurtA(x); if(d<20&&x>=20) P.imun=imun; };
 
 const WARNA=[[0x2f9e44,0x8a5a2a],[0xff7a10,0xffd23c],[0x6fd8ff,0xffffff],[0x6d28d9,0xc084fc]];
-const RIVAL={kevin:0xff6a00,kenzo:0x7c3aed,erling:[0x38bdf8,0xfacc15],eja:0xfacc15,dito:0x4ade80,pigo:0xef4444,rahma:0xf472b6,dori:0x60a5fa};
+const RIVAL={kai:[0x22d3ee,0xe879f9],kevin:0xff6a00,kenzo:0x7c3aed,erling:[0x38bdf8,0xfacc15],eja:0xfacc15,dito:0x4ade80,pigo:0xef4444,rahma:0xf472b6,dori:0x60a5fa};
 let aura=null;
 const bahan=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,side:2});
 function hapus(){ if(!aura) return; scene.remove(aura.g); aura.g.traverse(e=>{ e.geometry&&e.geometry.dispose(); e.material&&e.material.dispose(); }); aura=null; }
@@ -3786,7 +3799,7 @@ function bongkar(){ if(!victoryYardGroup) return; scene.remove(victoryYardGroup)
 
 // [CHECKPOINT MODULE: v5.30_KROCO_MURKA] kroco pinggir arena + proyektil
 (()=>{
-const WARNA_R={kevin:0xff6a00,kenzo:0x7c3aed,erling:0x38bdf8,eja:0xfacc15,dito:0x4ade80,pigo:0xef4444,rahma:0xf472b6,dori:0x60a5fa};
+const WARNA_R={kai:0x22d3ee,kevin:0xff6a00,kenzo:0x7c3aed,erling:0x38bdf8,eja:0xfacc15,dito:0x4ade80,pigo:0xef4444,rahma:0xf472b6,dori:0x60a5fa};
 let kroco=[], tembakan=[], lempuk=[], cdLalu=0;
 const buang=o=>{ scene.remove(o); o.traverse(e=>{ e.geometry&&e.geometry.dispose(); e.material&&e.material.dispose(); }); };
 const bagian=(g,geo,c,x=0,y=0,z=0,glow=0)=>{ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,emissive:c,emissiveIntensity:glow})); m.position.set(x,y,z); g.add(m); return m; };
@@ -4223,6 +4236,11 @@ const teks=s=>{ const d=document.createElement('div'); d.className='duar'; d.tex
 
 // [nama, windup, lama eksekusi, fungsi(boss,pos)]
 const J={
+kai:[0x22d3ee,
+ ['Tebasan Lautan',.4,.9,(b,p)=>{ const a=arah(p); dash(b,p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,.22,0x22d3ee); [0,.3].forEach((t,i)=>nanti35(t,()=>{ tebas(p.x,p.z,a+(i?-.4:.4),4.2,0x22d3ee); area(p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,2.6,.2,7,0x22d3ee); })); }],
+ ['Pasang Surut',.55,1,(b,p)=>{ const a=arah(p); jalur(p.x,p.z,a,1.8,14,.45,13,0x22d3ee); nanti35(.45,()=>lurus('sabit',0x7ff0ff,p.x,p.z,a,16,0,{s:2.6,r:0})); }],
+ ['Pusaran Jangkar',.55,1.3,(b,p)=>{ [0,.45].forEach(t=>nanti35(t,()=>area(p.x,p.z,4.5,.4,9,0x22d3ee,()=>{ [0,2.09,4.19].forEach(q=>tebas(p.x,p.z,q,4.6,0x7ff0ff)); }))); }],
+ ['ULT: Badai Samudra',.6,3.2,(b,p)=>{ for(let i=0;i<4;i++) nanti35(i*.6,()=>{ const a=arah(p); [-.45,0,.45].forEach(o=>lurus('sabit',i%2?0xe879f9:0x22d3ee,p.x,p.z,a+o,12,9,{s:1.8,r:1.4})); tanda(P.x,P.z,.6,{r:2.4,d:9}); G.guncang=.25; }); }]],
 dito:[0xffa51f,
  ['Terjang Gergaji',.4,.8,(b,p)=>{ const a=arah(p); gergaji(b,.8); dash(b,p.x+Math.sin(a)*5,p.z+Math.cos(a)*5,.35,0xffa51f); nanti35(.3,()=>{ tebas(p.x,p.z,a,4,0xffa51f); area(p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,2.8,.3,14,0xffa51f); }); }],
  ['Putaran Gergaji',.55,1.1,(b,p)=>{ gergaji(b,1.1); [0,.33].forEach(t=>nanti35(t,()=>area(p.x,p.z,4.5,.45,11,0xdff6ff,()=>{ [0,3.14].forEach(q=>tebas(p.x,p.z,q,4.8,0xffffff)); }))); }],
@@ -4329,7 +4347,7 @@ const an=antar; antar=function(){ if(G.state==='finish') padam(); an(); };
 // [CHECKPOINT MODULE: v5.37]
 (()=>{
 const {bahan,kilau}=FX36, L=THREE.MathUtils.lerp;
-const W={dito:0x4ade80,eja:0xfacc15,rahma:0xf9a8d4,dori:0x93c5fd,pigo:0xef4444,kevin:0xf97316,erling:0x38bdf8,kenzo:0xa855f7};
+const W={kai:0x22d3ee,dito:0x4ade80,eja:0xfacc15,rahma:0xf9a8d4,dori:0x93c5fd,pigo:0xef4444,kevin:0xf97316,erling:0x38bdf8,kenzo:0xa855f7};
 let E=[];
 const buang=o=>{ scene.remove(o); o.traverse(e=>{ if(e.geometry&&!e.isSprite) e.geometry.dispose(); e.material&&e.material.dispose(); }); };
 const fx=(o,dur,f)=>{ if(E.length>50){ buang(o); return o; } scene.add(o); E.push({o,t:0,dur,f}); return o; };
