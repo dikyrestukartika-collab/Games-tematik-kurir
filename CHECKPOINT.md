@@ -1,4 +1,4 @@
-# CHECKPOINT — Kurir Nekat v5.72 (Kai: tempo, pedang raksasa, finisher hiu, fix Rival)
+# CHECKPOINT — Kurir Nekat v5.73 (fix model Kai memutih; rencana pecah .js)
 
 ## Status
 - Tahap 1 selesai dan sudah dites pengguna: `data-audio.js`.
@@ -43,6 +43,32 @@ style.css (di posisi style lama) · three.min.js → data-audio.js → kn-01 …
 - Angka damage jurus Kai masih awal, perlu disetel setelah uji main.
 
 ## Riwayat
+- v5.73: FIX model memutih setelah lawan bos/Rival. Sebab: kilat bos mengubah `emissive` material bersama (cache `mat()`), warna asli disimpan per mesh. Kini disimpan per material (`KILAT`), material Rival disalin (`pisahMaterial`), dan `pulihKilat()` jalan saat `clearRun`/menu. Uji headless: material putih di Kai setelah duel = 1, sama dengan kondisi awal.
+
+## Rencana pecah .js (BELUM dikerjakan; nomor baris = index.html v5.73, kira-kira)
+Potong berurutan sesuai posisi asli (jangan memindah blok antar-file), hanya di tingkat teratas.
+| File | Baris | Isi |
+|---|---|---|
+| char-data.js | 182–276 | KONFIGURASI, BALANCE, SIMPAN, BANTUAN 3D (`mat`, `KILAT`), `CHARS`, buka karakter |
+| char-model.js | 277–456 | `buildChar`, `animChar` |
+| game-engine.js | 457–1450 | stage, lobby, model bos, soal, audio, adegan, achievement, save |
+| combat-boss.js | 1451–2495 | pertarungan, ultimate/cut-in, pola bos, loop, UI/kontrol, arena dasar |
+
+Sisa (ARENA_UPDATE sampai akhir + blok `<script>` tambahan) tetap inline dulu karena berupa rantai pembungkus fungsi; dipecah di tahap berikutnya.
+
+Urutan aman:
+```html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data-audio.js"></script>
+<script src="char-data.js"></script>
+<script src="char-model.js"></script>
+<script src="game-engine.js"></script>
+<script src="combat-boss.js"></script>
+<script>/* sisa inline, urutan tetap */</script>
+<script defer src="ui-effect-skill.js"></script>
+<script defer src="ui-map-stage.js"></script>
+```
+Syarat saat ekstrak: tanpa `defer`/`module` untuk 4 file baru; salin `'use strict'` bila ada; cari panggilan saat load ke fungsi yang baru dideklarasikan di file berikutnya (hoisting tidak lintas file); pindahkan satu file, uji, baru lanjut.
 - v5.72: Skill 1 1,6 dtk (4 tebasan per 0,28 dtk), analog tanpa tabrakan bos/hit-stop. Pedang raksasa bertahan ±2,3 dtk usai hantaman (`P.raksasa`), basic ikut raksasa; penutup kombo menghantam tanah. FINISH HIM Kai: hiu low-poly jatuh. Mulut Dito/Eja/Rahma/Dori. FIX freeze Rival Kai: `boss.m` adalah grup pembungkus, `pose()` kini memakai `rupa()` + try/catch.
   - Uji headless: Rival ±40 dtk game tanpa error, finisher hiu tampil, Skill 1 bergerak. Belum diuji: di HP asli, tampilan pedang raksasa saat basic, SFX.
 - v5.71: Skill 1 bisa digerakkan (`P.udara`; arah tebasan ikut joystick). Kai terkunci sampai dapat Ikan Legendaris (`save.kaiBuka` / `save.spesies`), teks syarat di profil, toast saat terbuka. ULT: ombak bertekstur menyebar melingkar (`kaiSebar`) + knockback radius 10; bilah saat benturan sedikit lebih terangkat. Mode Developer tetap membuka semua karakter.
