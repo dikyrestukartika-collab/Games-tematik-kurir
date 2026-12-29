@@ -292,8 +292,10 @@ function buildChar(id){
   const weapon = group(arms[1], 0, -.45, .05);
   const u = {legs, arms, head, weapon, rig, id};
 
+  // mulut low-poly: r, busur, miring, geser x, terbuka
+  const mulut=(r,busur,miring=0,x=0,buka)=>{ const m=new THREE.Mesh(buka?new THREE.CircleGeometry(r,8,Math.PI,Math.PI):new THREE.TorusGeometry(r,.018,4,8,busur),new THREE.MeshBasicMaterial({color:buka?0x8a2b2b:0x4a1f1f})); m.position.set(x,-.16,.515); if(!buka) m.rotation.z=-Math.PI/2-busur/2+miring; head.add(m); };
   if (id==='dito') {
-    eyes(); cheeks();
+    eyes(); mulut(.1,3.14); cheeks();
     ball(head,0xf07a22,.58,.3,.55, 0,.24,-.04);
     [-.3,0,.28].forEach((x,i)=>{ const t=cone(head,0xf07a22,.16,.32,x,.26,.43); t.rotation.z=2.4+i*.4; });
     ball(head,0xb8352a,.6,.34,.58, 0,.34,-.08);
@@ -313,7 +315,7 @@ function buildChar(id){
     for(let i=0;i<8;i++) [-1,1].forEach(s=>box(u.saw,0x55585e,.1,.06,.06, 0,s*.15,.32+i*.14));
   }
   if (id==='eja') {
-    eyes(0x151015,0,.07); ball(head,0x111111,.07,.07,.03, -.26,-.16,.47);
+    eyes(0x151015,0,.07); mulut(.09,2,.35,.03); ball(head,0x111111,.07,.07,.03, -.26,-.16,.47);
     for(let i=0;i<5;i++){ const s=box(head,0x111111,.03,.17,.02, -.26,-.16,.49); s.rotation.z=i*Math.PI/5; }
     ball(head,0x7dc53a,.56,.3,.55, 0,.28,-.05);
     for(let i=0;i<11;i++){ const a=i/11*Math.PI*2, t=cone(head,i%2?0x8fd743:0x6fb52f,.17,.55, Math.cos(a)*.36,.5,Math.sin(a)*.3-.05,{},6); t.rotation.z=-Math.cos(a)*.8; t.rotation.x=Math.sin(a)*.8; }
@@ -324,7 +326,7 @@ function buildChar(id){
     ball(g,0xc9252b,.26,.3,.09, 0,0,0); ball(g,0xf2ead9,.13,.16,.05, 0,0,.08); box(g,0x6b4028,.09,.75,.07, 0,.55,0); box(g,0xc9252b,.16,.22,.08, 0,.98,0);
   }
   if (id==='rahma') {
-    eyes(); cheeks();
+    eyes(); mulut(.09,3.14,0,0,1); cheeks();
     const hair=0xe0322b;
     ball(head,hair,.59,.4,.56, 0,.2,-.09); ball(head,hair,.55,.5,.4, 0,.02,-.22); ball(head,hair,.26,.26,.26, 0,.7,-.08);
     [-1,1].forEach(s=>{ ball(head,hair,.09,.4,.12, s*.52,-.15,.14); });
@@ -340,6 +342,7 @@ function buildChar(id){
   }
   if (id==='dori') {
     [-1,1].forEach(s=>{ ball(head,0xffffff,.14,.16,.05, s*.2,0,.48); add(head,gTor(.07,.018,5),0x141018, s*.2,0,.54); ball(head,0x141018,.025,.025,.02, s*.2,0,.545); });
+    mulut(.07,2.6);
     cheeks();
     const hair=0x3f8fd8;
     ball(head,hair,.62,.38,.58, 0,.25,-.08); ball(head,hair,.6,.5,.42, 0,0,-.22);
@@ -2315,8 +2318,8 @@ function maju(n){ const x=P.x,z=P.z, L=boss?Math.min(n,Math.max(0,jarak()-2)):n;
 function area(x,z,r,d,w,o){ cincin(x,z,r,w); burst(x,1,z,0xffffff,8,7); return kena(x,z,r,d,o); }
 function sabet(d,r,w,sz,o){ tebas(w,sz); if(boss&&jarak()<r) return hantam(d,o||{hs:4}); }
 const SKILL1={
-  kai(){ P.busy=4; P.udara=4; P.inv=4.2; P.lock=P.an=0; kaiAksi(P.m,'surut',4);
-    [.6,1.6,2.6,3.4].forEach(t=>nanti(t,()=>{ if(Math.hypot(A.mx,A.mz)<.12) bidik(30); const a=P.face,[x,z]=depan(3.5); SFX_KAI.tebas(); kaiTebas(P.x,P.z,a); area(x,z,3.4,15,'#00e5ff',{hs:3}); })); },
+  kai(){ P.busy=1.6; P.udara=1.6; P.inv=1.8; P.lock=P.an=0; kaiAksi(P.m,'surut',1.6);
+    [.3,.58,.86,1.14].forEach(t=>nanti(t,()=>{ if(Math.hypot(A.mx,A.mz)<.12) bidik(30); const a=P.face,[x,z]=depan(3.5); SFX_KAI.tebas(); kaiTebas(P.x,P.z,a); area(x,z,3.4,15,'#00e5ff',{hs:0}); })); },
   kenzo(){ sibuk(.3); maju(3); 0; sabet(65,4,'#e0102c',1.6); tebas('#14060a',1.3); },
   dito(){ sibuk(.35); maju(3.5); 0; sabet(60,4,'#ffa51f',1.6); },
   eja(){ sibuk(.4); gitar(196,.5); ulang(4,.08,i=>lempar(g=>{ ball(g,0xffe04a,.3,.22,.2,0,0,0,{glow:1.4}); box(g,0xffe04a,.08,.8,.08,.24,.4,0,{glow:1.4}); },P.face+(i-1.5)*.12,{kena:()=>{ hantam(20); 0; }})); },
@@ -2339,8 +2342,8 @@ const SKILL2={
 };
 const ULT={
   kai(){ P.busy=P.lock=3; P.an=0; P.inv=5.6; kaiAksi(P.m,'charge',3); SFX_KAI.charge(); kaiBadai(P.m,5.6);
-    nanti(3,()=>{ P.busy=P.lock=2; bidik(40); kaiAksi(P.m,'hantam',2); });
-    nanti(3.7,()=>{ const a=P.face,[x,z]=depan(4); SFX_KAI.hantam(); kaiHantam(x,z,a); G.hitstop=.16; G.guncang=1.3;
+    nanti(3,()=>{ P.busy=P.lock=1.2; bidik(40); kaiAksi(P.m,'hantam',1.2,{besar:1}); });
+    nanti(3.7,()=>{ const a=P.face,[x,z]=depan(4); SFX_KAI.hantam(); kaiHantam(x,z,a); G.hitstop=.16; G.guncang=1.3; P.raksasa=3;
       area(x,z,7,300,'#00e5ff',{hs:10,crit:1}); kaiPental(x,z,7); kaiSebar(P.x,P.z); area(P.x,P.z,10,0,'#14b8a6',{hs:2,noEn:1}); kaiPental(P.x,P.z,10); }); },
   kenzo(){ sibuk(1.3); P.inv=1.8; P.lompat=1; bidik(30); nanti(.75,()=>{ const p=P3(); P.x=p.x-Math.sin(P.face)*2; P.z=p.z-Math.cos(P.face)*2; tebas('#ff1f2e',3.4); pita(p.x,p.z-6,p.x,p.z+6,'#ff1f2e'); retak(p.x,p.z,7,0xff2a3c); 0; G.guncang=.7; area(p.x,p.z,5,280,'#ff1f2e',{hs:10,crit:1}); }); },
   dito(){ sibuk(2.4); P.inv=2.6; P.lompat=.5; ulang(11,.18,i=>{ bidik(40); maju(5); 0; 0; if(boss){ burst(P3().x,1.6,P3().z,0xffd23c,9,9); sabet(i<10?20:70,4.5,'#ffa51f',1.3,{hs:2,noEn:1}); } },.4); },
@@ -2486,15 +2489,15 @@ clearRun=function(){ token++; document.querySelectorAll('.fx-arena').forEach(e=>
 update=function(dt){
   if(!A.on) return ori.update(dt);
   if(G.slow>0){ G.slow-=dt; dt*=.3; } G.t+=dt;
-  ['cd','dcd','c1','c2','c3','busy','inv','an','lock','comboT','hurtBlink','ulangi','palu','hop','spin','udara'].forEach(k=>P[k]=Math.max(0,(P[k]||0)-dt));
+  ['cd','dcd','c1','c2','c3','busy','inv','an','lock','comboT','hurtBlink','ulangi','palu','hop','spin','udara','raksasa'].forEach(k=>P[k]=Math.max(0,(P[k]||0)-dt));
   P.cd2=P.c2; if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
   let x=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+stik.x, z=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0)+stik.y; const l=Math.hypot(x,z); if(l>1){ x/=l; z/=l; } A.mx=x; A.mz=z;
   const es=A.es>0; if(es){ A.es-=dt; if(A.es<=0) A.lantai.visible=false; }
-  const jalan=l>.12&&(P.udara>0||(P.lock<=0&&P.an<=.12)), v=(es?4.8:8)*(P.berat||1);
+  const jalan=l>(P.udara>0?.04:.12)&&(P.udara>0||(P.lock<=0&&P.an<=.12)), v=(P.udara>0?10:es?4.8:8)*(P.berat||1);
   if(P.dash>0){ P.dash-=dt; P.x+=P.dir.x*30*dt; P.z+=P.dir.z*30*dt; pita(P.x0,P.z0,P.x,P.z,J[P.C.id][3]); P.x0=P.x; P.z0=P.z; }
   else if(jalan){ P.x+=x*v*dt; P.z+=z*v*dt; P.face=Math.atan2(x,z); }
   const bp=P3(), br=Math.hypot(bp.x,bp.z), ex=P.x-bp.x, ez=P.z-bp.z, ed=Math.hypot(ex,ez)||1; if(br>R-2){ bp.x*=(R-2)/br; bp.z*=(R-2)/br; }
-  if(ed<1.8&&P.dash<=0&&!(P.ultT>0)&&!(P.lompat>0||P.terbang>0)&&bp.y<1.5){ P.x=bp.x+ex/ed*1.8; P.z=bp.z+ez/ed*1.8; }
+  if(ed<1.8&&P.dash<=0&&!(P.udara>0)&&!(P.ultT>0)&&!(P.lompat>0||P.terbang>0)&&bp.y<1.5){ P.x=bp.x+ex/ed*1.8; P.z=bp.z+ez/ed*1.8; }
   const r=Math.hypot(P.x,P.z); if(r>R-.8){ P.x*=(R-.8)/r; P.z*=(R-.8)/r; }
   let y=P.hop>0?Math.sin(P.hop/.4*Math.PI)*1.6:0;
   if(P.lompat>0){ P.lompat=Math.max(0,P.lompat-dt); y=Math.min(1,P.lompat*4)*5; }
@@ -4135,9 +4138,9 @@ const teks=s=>{ const d=document.createElement('div'); d.className='duar'; d.tex
 const J={
 kai:[0x22d3ee,
  ['Tebasan Lautan',.4,.9,(b,p)=>{ const a=arah(p); dash(b,p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,.22,0x22d3ee); [0,.3].forEach((t,i)=>nanti35(t,()=>{ tebas(p.x,p.z,a+(i?-.4:.4),4.2,0x22d3ee); area(p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,2.6,.2,7,0x22d3ee); })); }],
- ['Pasang Surut',.55,4.2,(b,p)=>{ kaiAksi(b.m,'surut',4); [.6,1.6,2.6,3.4].forEach(t=>nanti35(t,()=>{ const a=arah(p); SFX_KAI.tebas(); kaiTebas(p.x,p.z,a); jalur(p.x,p.z,a,1.8,14,.35,6,0x22d3ee); nanti35(.35,()=>lurus('sabit',0x7ff0ff,p.x,p.z,a,16,0,{s:2.2,r:0})); })); }],
+ ['Pasang Surut',.55,1.8,(b,p)=>{ kaiAksi(b.m,'surut',1.6); [.3,.58,.86,1.14].forEach(t=>nanti35(t,()=>{ const a=arah(p); SFX_KAI.tebas(); kaiTebas(p.x,p.z,a); jalur(p.x,p.z,a,1.8,14,.35,6,0x22d3ee); nanti35(.35,()=>lurus('sabit',0x7ff0ff,p.x,p.z,a,16,0,{s:2.2,r:0})); })); }],
  ['Pusaran Jangkar',.55,1.7,(b,p)=>{ kaiAksi(b.m,'putar',1.6); SFX_KAI.pusar(); kaiPusar(b.m,1.6,1); [0,.45,.9].forEach(t=>nanti35(t,()=>area(p.x,p.z,4.5,.4,6,0x22d3ee))); }],
- ['ULT: Badai Samudra',.6,5.2,(b,p)=>{ kaiAksi(b.m,'charge',3); SFX_KAI.charge(); nanti35(3,()=>{ const s=arah(p), x=p.x+Math.sin(s)*4, z=p.z+Math.cos(s)*4; b.m.rotation.y=s; kaiAksi(b.m,'hantam',2); tanda(x,z,.7,{r:6,d:45}); nanti35(.7,()=>{ SFX_KAI.hantam(); kaiHantam(x,z,s); G.hitstop=.14; G.guncang=1.2; area(x,z,6,.05,45,0x22d3ee); if(Math.hypot(P.x-x,P.z-z)<6) kaiPental(x,z,6,true); }); }); }]],
+ ['ULT: Badai Samudra',.6,5.2,(b,p)=>{ kaiAksi(b.m,'charge',3); SFX_KAI.charge(); nanti35(3,()=>{ const s=arah(p), x=p.x+Math.sin(s)*4, z=p.z+Math.cos(s)*4; b.m.rotation.y=s; kaiAksi(b.m,'hantam',2,{besar:1}); tanda(x,z,.7,{r:6,d:45}); nanti35(.7,()=>{ SFX_KAI.hantam(); kaiHantam(x,z,s); G.hitstop=.14; G.guncang=1.2; area(x,z,6,.05,45,0x22d3ee); if(Math.hypot(P.x-x,P.z-z)<6) kaiPental(x,z,6,true); }); }); }]],
 dito:[0xffa51f,
  ['Terjang Gergaji',.4,.8,(b,p)=>{ const a=arah(p); gergaji(b,.8); dash(b,p.x+Math.sin(a)*5,p.z+Math.cos(a)*5,.35,0xffa51f); nanti35(.3,()=>{ tebas(p.x,p.z,a,4,0xffa51f); area(p.x+Math.sin(a)*2,p.z+Math.cos(a)*2,2.8,.3,14,0xffa51f); }); }],
  ['Putaran Gergaji',.55,1.1,(b,p)=>{ gergaji(b,1.1); [0,.33].forEach(t=>nanti35(t,()=>area(p.x,p.z,4.5,.45,11,0xdff6ff,()=>{ [0,3.14].forEach(q=>tebas(p.x,p.z,q,4.8,0xffffff)); }))); }],
@@ -4397,12 +4400,17 @@ mulaiFinisher=function(){ bersihBahaya(); G.state='finish'; $('hud').hidden=true
   else if(id==='kevin'){ mesh(new THREE.DodecahedronGeometry(1.8),w,0,0,0,g); for(let i=1;i<6;i++) mesh(bola3(1.7-i*.25),i%2?w2:w,-i*.7,i*1.1,0,g,.6-i*.08); }
   else if(id==='erling'){ mesh(kotak3(.2,2.2,.08),w,.7,2.6,0,g); mesh(kotak3(.7,.15,.2),w2,.7,1.5,0,g); mesh(new THREE.CylinderGeometry(.7,.7,.14,6),w2,-.8,1.3,.3,g).rotation.x=1.57; }
   else if(id==='eja'){ mesh(new THREE.CylinderGeometry(.55,.55,.18,3),w,0,1,.5,g).rotation.x=1.57; mesh(kotak3(1.4,.14,.12),w2,.8,1.2,.5,g); }
+  if(id==='kai'){ const biru=0x4b6b88, perut=0xe8f1f5, kr=(r,t,c,x,y,z,rx=0,rz=0)=>{ const m=mesh(new THREE.ConeGeometry(r,t,6),c,x,y,z,g); m.rotation.set(rx,0,rz); return m; };
+    mesh(new THREE.SphereGeometry(1,8,6),biru,0,0,0,g).scale.set(1.5,1.3,3); mesh(new THREE.SphereGeometry(1,8,6),perut,0,-.35,.25,g).scale.set(1.3,1,2.8);
+    kr(1.1,1.8,biru,0,.1,3.2,1.5708); kr(.55,2,biru,0,1.8,-.2,-.5); [-1,1].forEach(q=>{ kr(.45,2.2,biru,q*2,-.4,.6,0,-q*1.9); mesh(bola3(.16),0x111111,q*1.05,.35,2.3,g); });
+    kr(.7,2.4,biru,0,.9,-3.4,-.9); kr(.55,1.6,biru,0,-.6,-3.3,-2.3); mesh(kotak3(1.3,.35,.8),0x7f1d1d,0,-.75,2.5,g); for(let i=-2;i<=2;i++) kr(.13,.4,0xffffff,i*.26,-.68,2.95,3.1416); g.scale.setScalar(1.15); }
   g.visible=false; tone(70,.8,'sawtooth',.18,-30); };
 
 const benturan=()=>{ const {p,id,D}=N, w=D[2], w2=D[3]; N.kena=true; N.stop=id==='pigo'?.08:.07; camera.fov=N.fov-4; camera.updateProjectionMatrix(); G.guncang=id==='kevin'||id==='pigo'?.9:.6; noise(.5,.45,220); tone(55,.5,'sawtooth',.25,-20);
   [3,5,7].forEach((r,i)=>cincinF(p.x,p.z,i%2?w2:w,r,.4+i*.1)); serpih(p.x,1.5,p.z,w,24); serpih(p.x,1,p.z,w2,14);
   if(['rahma','pigo','kevin','erling'].includes(id)) for(let i=0;i<8;i++){ const q=i*.785+rand(-.2,.2), r=rand(2.5,4.5), m=mesh(kotak3(.14,.05,r),id==='rahma'?w2:w,p.x+Math.sin(q)*r/2,.12,p.z+Math.cos(q)*r/2); m.rotation.y=q; }
   if(id==='kenzo') window.silangX&&silangX(p);
+  if(id==='kai'){ G.guncang=1.3; window.kaiSebar&&kaiSebar(p.x,p.z); typeof SFX_KAI!=='undefined'&&SFX_KAI.hantam(); }
   if(id==='erling'){ let y=0, x=0; for(let i=0;i<9;i++){ const nx=i<8?rand(-.9,.9):0, v=new THREE.Vector3(nx-x,2,0), m=mesh(new THREE.CylinderGeometry(.35,.35,v.length(),6),i%2?w:w2,p.x+(x+nx)/2,y+1,p.z,null,.95); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()); anim(m,.5,k=>{ m.material.opacity=1-k*k; m.scale.x=m.scale.z=1-k*.7; }); x=nx; y+=2; }
     el('inset:0;background:#dff8ff;z-index:19','',[{opacity:.7},{opacity:0}],{duration:250}); } };
 
@@ -4423,6 +4431,7 @@ const gerak=(k,d)=>{ const {p,a,u,s,id,g}=N, m=P.m.position, U=P.m.userData, e=k
   else if(id==='pigo'){ V(m,-6+4.5*h,0,Math.sin(hit*3.14)*5); g.position.copy(m).setY(m.y+1.8); g.rotation.set(0,g.rotation.y,0); g.rotateX(N.kena?.6:-1.4*Math.min(1,k*3)); arm=N.kena?-.6:-2.9; }
   else if(id==='kevin'){ m.copy(awal); V(g.position,0,-9*(1-h*h),18-16.5*h*h); g.visible=!N.kena; if(!N.j){ N.j=1; cincinF(p.x,p.z,N.D[2],3,.8); } }
   else if(id==='erling'){ m.copy(awal); g.position.copy(m); arm=-3; if(!N.kena&&(N.j=(N.j||0)-d)<=0){ N.j=.18; cincinF(m.x,m.z,N.D[3],2.2,.5); } }
+  else if(id==='kai'){ m.copy(awal); const c=Math.max(0,Math.min(1,(k-.28)/.42)); arm=k<.28?-3*Math.min(1,k/.2):-.7; g.visible=k>.2; g.position.set(p.x,N.kena?1.6:15-13.4*c*c,p.z); g.rotation.set(N.kena?.25:1.15,Math.atan2(u.x,u.z)+1.2,0); }
   else { const c=Math.max(0,Math.min(1,(k-.25)/.3)), q=1-Math.pow(1-c,3); V(m,-6+10*q); arm=c<=0?-.8:c<1?.9:-.3; P.m.rotation.x=c<=0?.3:c<1?.45:.12; }
   P.m.rotation.y=Math.atan2(u.x,u.z); if(U.arms){ U.arms[1].rotation.x=arm; if(id==='dori'||id==='erling') U.arms[0].rotation.x=arm*.7; }
   if(!N.kena&&k>=.7) benturan();
@@ -4431,6 +4440,7 @@ const gerak=(k,d)=>{ const {p,a,u,s,id,g}=N, m=P.m.position, U=P.m.userData, e=k
   if(id==='dito') V(c,-12*Math.cos(e*1.6),12*Math.sin(e*1.6),7);
   else if(id==='rahma') V(c,-7,3,8+6*e);
   else if(id==='dori'){ V(c,-12+6*h,6,4.5); tgt.copy(g.position); }
+  else if(id==='kai'){ V(c,-15,6,3); tgt.y=N.kena?2:k<.28?2.5:9-7*Math.min(1,(k-.28)/.42); }
   else if(id==='kevin'){ V(c,-13,6,2.5); tgt.y=N.kena?2:7-5*h; }
   else if(id==='erling'){ V(c,-12,4,1.8); tgt.y=3.5; }
   else if(id==='eja') V(c,-12+2*e,6,2.6);

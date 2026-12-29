@@ -1,4 +1,4 @@
-# CHECKPOINT — Kurir Nekat v5.71 (Kai: analog Skill 1, kunci Ikan Legend, ombak melingkar)
+# CHECKPOINT — Kurir Nekat v5.72 (Kai: tempo, pedang raksasa, finisher hiu, fix Rival)
 
 ## Status
 - Tahap 1 selesai dan sudah dites pengguna: `data-audio.js`.
@@ -43,6 +43,8 @@ style.css (di posisi style lama) · three.min.js → data-audio.js → kn-01 …
 - Angka damage jurus Kai masih awal, perlu disetel setelah uji main.
 
 ## Riwayat
+- v5.72: Skill 1 1,6 dtk (4 tebasan per 0,28 dtk), analog tanpa tabrakan bos/hit-stop. Pedang raksasa bertahan ±2,3 dtk usai hantaman (`P.raksasa`), basic ikut raksasa; penutup kombo menghantam tanah. FINISH HIM Kai: hiu low-poly jatuh. Mulut Dito/Eja/Rahma/Dori. FIX freeze Rival Kai: `boss.m` adalah grup pembungkus, `pose()` kini memakai `rupa()` + try/catch.
+  - Uji headless: Rival ±40 dtk game tanpa error, finisher hiu tampil, Skill 1 bergerak. Belum diuji: di HP asli, tampilan pedang raksasa saat basic, SFX.
 - v5.71: Skill 1 bisa digerakkan (`P.udara`; arah tebasan ikut joystick). Kai terkunci sampai dapat Ikan Legendaris (`save.kaiBuka` / `save.spesies`), teks syarat di profil, toast saat terbuka. ULT: ombak bertekstur menyebar melingkar (`kaiSebar`) + knockback radius 10; bilah saat benturan sedikit lebih terangkat. Mode Developer tetap membuka semua karakter.
   - Diuji di browser headless: gerak saat Skill 1, urutan ayunan, ombak, retakan, bos terpental, tanpa error halaman. Belum diuji: alur memancing → terbuka, Rival Kai, SFX, performa di HP.
 - v5.70: charge 3 dtk tetap (disetujui pengguna, begitu juga efek ombak). Putaran diganti hantaman overhead (benturan di 3,7 dtk, hit-stop + shake), retakan cyan + ombak (`kaiHantam`), knockback (`kaiPental`), `SFX_KAI.hantam`. Berlaku untuk pemain dan Rival. Damage pemain 300 sekali hantam. **Belum dites main**; cek ujung pedang menyentuh tanah dan jarak terpental.
