@@ -248,7 +248,7 @@ const kaiTebas=(x,z,a)=>{ ombakMesh(x,.9,z,geoBusur,1,1.3,a,.55,(g,k)=>{ const s
 const kaiPusar=(m,lama,skala)=>{ [0,1,2].forEach(i=>ombakMesh(m.position.x,.4+i*.55,m.position.z,geoCincin,(1.7+i*.6)*skala,.55,0,lama,(g,k)=>{ g.position.x=m.position.x; g.position.z=m.position.z; g.rotation.y=k*lama*(i%2?-9:9); })); };
 function kaiBadai(m,lama){ const e=document.createElement('div'); e.className='badai-kai'; e.innerHTML='<i></i><i></i><b></b>'; document.body.appendChild(e); const s=G.t; (function cek(){ if(G.t-s<lama&&G.t>=s&&m.parent){ if(G.t-s>3) guncang(.22); requestAnimationFrame(cek); } else e.remove(); })(); }
 const aksi=new WeakMap();
-const kaiAksi=(m,j,dur)=>aksi.set(m,{j,dur,s:G.t});
+const kaiAksi=(m,j,dur,o)=>aksi.set(m,{j,dur,s:G.t,...o});
 Object.assign(window,{kaiAksi,kaiTebas,kaiPusar,kaiBadai});
 const texRetak=kanvas(512,512,x=>{ x.translate(256,256); x.strokeStyle='#eaffff'; x.shadowColor='#00e5ff'; x.shadowBlur=18; x.lineCap='round';
   for(let i=0;i<13;i++){ let a=i/13*Math.PI*2, r=15; while(r<230){ const px=Math.cos(a)*r, py=Math.sin(a)*r; r+=30+Math.random()*25; a+=(Math.random()-.5)*.45; x.lineWidth=Math.max(2,12-r/22); x.beginPath(); x.moveTo(px,py); x.lineTo(Math.cos(a)*r,Math.sin(a)*r); x.stroke(); } }
@@ -270,36 +270,49 @@ window.kaiPental=(x,z,r,kePemain)=>{ const dorongKe=(px,pz,n)=>{ const l=Math.hy
     const g=fx(.9,0,0,0,q=>{ g.position.set(dx*q,Math.sin(Math.PI*q)*4,dz*q); if(q>.97) lepasA(k.g); }); g.add(k.g); } };
 function auraKai(m){ if(m.userData.auraKai) return m.userData.auraKai; const g=new T.Group(); [[.72,1.5,.8],[.55,.9,1.25]].forEach(([r,t,y])=>{ const c=new T.Mesh(geoCincin,bahanAir(.3,1)); c.scale.set(r,t,r); c.position.y=y; g.add(c); }); m.add(g); return m.userData.auraKai=g; }
 function hantu(m){ const d=m.userData; let c; m.userData={}; try{ c=m.clone(true); }catch(e){ return; }finally{ m.userData=d; }
-  const mt=new T.MeshBasicMaterial({color:TEAL,transparent:true,opacity:.45,depthWrite:false}); c.traverse(o=>{ if(o.isMesh) o.material=mt; }); const p=c.position.clone(); c.position.set(0,0,0);
+  const mt=new T.MeshBasicMaterial({color:TEAL,transparent:true,opacity:.45,depthWrite:false}); c.traverse(o=>{ if(o.isMesh) o.material=mt; }); const p=m.getWorldPosition(new T.Vector3()); m.getWorldQuaternion(c.quaternion); c.position.set(0,0,0);
   const g=fx(.35,p.x,p.y,p.z,k=>{ mt.opacity=.45*(1-k); if(k>.97) mt.dispose(); }); g.add(c); ombakMesh(p.x,.35,p.z,geoBusur,.9,.7,m.rotation.y+Math.PI,.45,(o,k)=>o.scale.setScalar(1+k)); }
 // Pose diterapkan sesaat sebelum render lalu dipulihkan, jadi tidak bentrok dengan animasi dasar
-function pose(m){ const d=m.userData; if(d.id==='kai'){ const au=auraKai(m); au.visible=save.aura!==false; au.children.forEach((c,i)=>c.rotation.y=G.t*(i?-3:2)); }
-  const s=aksi.get(m); if(!s) return; const t=G.t-s.s; if(t<0||t>s.dur){ aksi.delete(m); return; }
+const rupaCache=new WeakMap();
+function rupa(m){ let r=rupaCache.get(m); if(r) return r; m.traverse(o=>{ if(!r&&o.userData.arms) r=o; }); if(r) rupaCache.set(m,r); return r||m; }
+function pose(akar){ const m=rupa(akar), d=m.userData; if(d.id==='kai'){ const au=auraKai(m); au.visible=save.aura!==false; au.children.forEach((c,i)=>c.rotation.y=G.t*(i?-3:2)); }
+  const s=aksi.get(akar), w=d.weapon, sisa=akar===(P&&P.m)&&P.raksasa>0&&(!s||(s.j!=='charge'&&s.j!=='hantam'));
+  const besarkan=()=>{ if(sisa&&w){ const o=[w,w.position.clone(),w.rotation.clone(),w.scale.clone()]; w.scale.multiplyScalar(1+2.2*Math.min(1,P.raksasa/.5)); return [o]; } };
+  if(!s) return besarkan(); const t=G.t-s.s; if(t<0||t>s.dur){ aksi.delete(akar); return besarkan(); }
   const k=t/s.dur;
-  if(s.j==='pental'){ const simpan=[[m,m.position.clone(),m.rotation.clone(),m.scale.clone()]], q=Math.sin(Math.PI*k); m.position.y+=q*2.6; m.rotation.x-=q*.7; return simpan; }
-  const [kr,kn]=d.arms, rig=d.rig, w=d.weapon, simpan=[m,rig,kr,kn,...d.legs,w].filter(Boolean).map(o=>[o,o.position.clone(),o.rotation.clone(),o.scale.clone()]);
+  if(s.j==='pental'){ const simpan=[[akar,akar.position.clone(),akar.rotation.clone(),akar.scale.clone()]], q=Math.sin(Math.PI*k); akar.position.y+=q*2.6; akar.rotation.x-=q*.7; return simpan; }
+  if(!d.arms||!d.rig) return;
+  const [kr,kn]=d.arms, rig=d.rig, simpan=[m,rig,kr,kn,...d.legs,w].filter(Boolean).map(o=>[o,o.position.clone(),o.rotation.clone(),o.scale.clone()]);
   if(s.j==='dash'){ rig.rotation.x=.55; const q=Math.sin(t*38); d.legs[0].rotation.x=q; d.legs[1].rotation.x=-q; kr.rotation.x=-q; kn.rotation.x=.9; }
-  else if(s.j==='surut'){ m.position.y+=3.2*Math.min(1,Math.sin(Math.min(1,t/.5)*Math.PI/2))*Math.min(1,(s.dur-t)/.45);
-    let a=-2.6; [.6,1.6,2.6,3.4].forEach(h=>{ const q=t-h; if(q>-.18&&q<.3) a=q<0?-2.6-q*2:-2.6+Math.min(1,q/.16)*3.2; }); kn.rotation.x=a; kr.rotation.z=-.8; d.legs[0].rotation.x=-.7; d.legs[1].rotation.x=.35; rig.rotation.x=a>-1?.4:-.1; }
+  else if(s.j==='surut'){ m.position.y+=3.2*Math.min(1,Math.sin(Math.min(1,t/.28)*Math.PI/2))*Math.min(1,(s.dur-t)/.3);
+    let a=-2.6; [.3,.58,.86,1.14].forEach(h=>{ const q=t-h; if(q>-.1&&q<.18) a=q<0?-2.6-q*3:-2.6+Math.min(1,q/.09)*3.2; }); kn.rotation.x=a; kr.rotation.z=-.8; d.legs[0].rotation.x=-.7; d.legs[1].rotation.x=.35; rig.rotation.x=a>-1?.4:-.1; }
   else if(s.j==='putar'){ m.rotation.y+=t*13; kn.rotation.set(-1.5,0,.5); kr.rotation.z=-1.2; rig.rotation.x=.15; }
   else if(s.j==='charge'){ rig.position.y-=.22; rig.rotation.x=.3; d.legs[0].rotation.x=-.7; d.legs[1].rotation.x=.7; kn.rotation.x=-2.3; kr.rotation.x=-2; if(w) w.scale.multiplyScalar(1+2.2*k*k*(3-2*k)); if(Math.random()<.4) spray(m.position.x,.3,m.position.z,[CY,TEAL,0xffffff],4,3); }
   else { // hantam: angkat (0-.55) → banting (.55-.7) → tancap → bangkit
-    const L=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)), naik=t/.55, turun=Math.pow(Math.max(0,Math.min(1,(t-.5)/.2)),2), balik=(t-1.5)/.5;
+    const L=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)), tt=t*(s.cepat||1), naik=tt/.5, turun=Math.pow(Math.max(0,Math.min(1,(tt-.5)/.2)),2), balik=(tt-.9)/.3;
     const nilai=(awal,atas,bawah,akhir)=>L(L(L(awal,atas,naik*(2-naik)),bawah,turun),akhir,balik);
     const lengan=nilai(-2.3,-3.05,-.75,-.3), bilah=nilai(-.85,-1.15,1.66,1), condong=nilai(.3,-.3,.6,0);
     rig.rotation.x=condong; kn.rotation.set(lengan,0,0); kr.rotation.set(lengan,0,-.25);
     d.legs[0].rotation.x=-.75*turun; d.legs[1].rotation.x=.6*turun; rig.position.y-=.25*turun*(1-Math.max(0,balik));
-    if(w){ w.scale.multiplyScalar(3.2); w.rotation.x=bilah-lengan-condong-1.15; } }
+    if(w){ w.scale.multiplyScalar(s.besar||sisa?3.2:1); w.rotation.x=bilah-lengan-condong-1.15; } }
+  if(sisa&&s.j!=='hantam'&&w) w.scale.multiplyScalar(3.2);
   return simpan; }
 let hantuT=0;
 const gambar=renderer.render.bind(renderer);
 renderer.render=(sc,cam)=>{ if(sc!==scene) return gambar(sc,cam); const pulih=[];
-  [P&&P.m,boss&&boss.m].forEach(m=>{ if(!m||!m.userData||(m.userData.id!=='kai'&&!aksi.has(m))) return; const s=aksi.get(m); if(s&&s.j==='dash'&&G.t-hantuT>.04){ hantuT=G.t; hantu(m); } const r=pose(m); if(r) pulih.push(...r); });
+  [P&&P.m,boss&&boss.m].forEach(m=>{ if(!m||(rupa(m).userData.id!=='kai'&&!aksi.has(m))) return; const s=aksi.get(m); if(s&&s.j==='dash'&&G.t-hantuT>.04){ hantuT=G.t; hantu(rupa(m)); } try{ const r=pose(m); if(r) pulih.push(...r); }catch(e){ aksi.delete(m); console.warn('pose Kai',e); } });
   gambar(sc,cam); pulih.forEach(([o,p,r,s])=>{ o.position.copy(p); o.rotation.copy(r); o.scale.copy(s); }); };
 Object.assign(air,{
   basic(x,z,a){ SFX_KAI.tebas(); ombakMesh(x,1,z,geoBusur,2.4,.7,a,.3,(g,k)=>{ g.rotation.y=a+1.2-2.4*k; }); spray(x,1,z,[CY,0xffffff],10,4); },
   dash(x0,z0,ambil,m){ SFX_KAI.dash(); if(m) kaiAksi(m,'dash',.3); for(let i=0;i<5;i++) after(i*.05,()=>{ const [x,z]=ambil(); spray(x,.3,z,[TEAL,CY,0xffffff],7,3); if(i%2) return; const g=fx(.6,x,.9,z,k=>{ g.position.y=.9+k*.6; pudarKai(g,k); }); sprite(g,texSushi,0xffffff,.55,.55); }); }
 });
+// Basic: penutup kombo (dan selama pedang raksasa) menghantam tanah
+const at1=attack; attack=function(){ const cd=P&&P.cd, r=at1.apply(this,arguments);
+  if(kai()&&A.on&&P.cd>cd){ const besar=P.raksasa>0; if(besar||P.comboStep===3){ kaiAksi(P.m,'hantam',.42,{cepat:3,besar});
+    after(.23,()=>{ if(!P||!boss) return; const jar=besar?3.8:1.8, x=P.x+Math.sin(P.face)*jar, z=P.z+Math.cos(P.face)*jar, s=besar?4.5:2;
+      ombakMesh(x,.4,z,geoCincin,1,besar?1.1:.6,0,.45,(g,k)=>g.scale.set(.5+k*s,1-k*.6,.5+k*s)); spray(x,.3,z,[CY,TEAL,0xffffff],besar?28:12,besar?8:5);
+      area(x,z,s,besar?22:6,'#00e5ff',{hs:besar?3:0}); if(besar) G.guncang=Math.max(G.guncang||0,.5); SFX_KAI.tebas(); }); } }
+  return r; };
 // Rival: hanya Tebasan Lautan yang butuh VFX tambahan; jurus lain diatur di index.html
 const br0=window.bidikRival; window.bidikRival=function(s,f,p,id){ br0.apply(this,arguments); if(id!=='kai'||s.m[0]!=='Tebasan Lautan') return;
   const a=s.aim||P, sudut=Math.atan2(a.x-p.x,a.z-p.z); air.dash(p.x,p.z,()=>[p.x,p.z],boss&&boss.m); after(.22,()=>{ if(boss) air.basic(p.x,p.z,sudut); }); };
