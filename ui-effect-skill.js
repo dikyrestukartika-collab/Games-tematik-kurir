@@ -258,6 +258,9 @@ window.kaiHantam=(x,z,a)=>{ const mt=new T.MeshBasicMaterial({map:texRetak,trans
   [0,.12,.24].forEach((t,i)=>after(t,()=>{ ombakMesh(x,.6,z,geoCincin,1,1.4-i*.3,0,.8,(o,k)=>{ const s=1+k*(8-i); o.scale.set(s,1-k*.6,s); });
     ombakMesh(x,1,z,geoBusur,1,2.2-i*.4,a+(i-1)*.5,.7,(o,k)=>{ const s=1.5+k*7; o.scale.set(s,1,s); }); }));
   sabet(x,2,z,CY,10,1.5,.4); spray(x,.4,z,[CY,TEAL,0xffffff],40,11); };
+// ombak mengumpul di tubuh lalu menyebar melingkar
+window.kaiSebar=(x,z)=>{ [0,.16,.32].forEach((t,i)=>after(t,()=>{ ombakMesh(x,.7,z,geoCincin,1,1.6-i*.35,0,1,(g,k)=>{ const s=1+(1-(1-k)*(1-k))*10; g.scale.set(s,1-k*.7,s); g.rotation.y=k*2; });
+    for(let j=0;j<14;j++){ const a=j/14*Math.PI*2+i*.2, r=2.5+i*3; spray(x+Math.sin(a)*r,.4,z+Math.cos(a)*r,[0xffffff,CY,TEAL],3,4); } })); guncang(1.2); };
 // terpental: musuh kecil terlempar, bos/pemain terdorong sambil melayang
 const batas=(x,z)=>{ const k=Math.min(1,(R-1.5)/(Math.hypot(x,z)||1)); return [x*k,z*k]; };
 window.kaiPental=(x,z,r,kePemain)=>{ const dorongKe=(px,pz,n)=>{ const l=Math.hypot(px-x,pz-z)||1; return [(px-x)/l*n,(pz-z)/l*n]; };
@@ -281,9 +284,9 @@ function pose(m){ const d=m.userData; if(d.id==='kai'){ const au=auraKai(m); au.
   else if(s.j==='putar'){ m.rotation.y+=t*13; kn.rotation.set(-1.5,0,.5); kr.rotation.z=-1.2; rig.rotation.x=.15; }
   else if(s.j==='charge'){ rig.position.y-=.22; rig.rotation.x=.3; d.legs[0].rotation.x=-.7; d.legs[1].rotation.x=.7; kn.rotation.x=-2.3; kr.rotation.x=-2; if(w) w.scale.multiplyScalar(1+2.2*k*k*(3-2*k)); if(Math.random()<.4) spray(m.position.x,.3,m.position.z,[CY,TEAL,0xffffff],4,3); }
   else { // hantam: angkat (0-.55) → banting (.55-.7) → tancap → bangkit
-    const L=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)), naik=t/.55, turun=Math.pow(Math.max(0,Math.min(1,(t-.55)/.15)),2), balik=(t-1.5)/.5;
+    const L=(a,b,q)=>a+(b-a)*Math.max(0,Math.min(1,q)), naik=t/.55, turun=Math.pow(Math.max(0,Math.min(1,(t-.5)/.2)),2), balik=(t-1.5)/.5;
     const nilai=(awal,atas,bawah,akhir)=>L(L(L(awal,atas,naik*(2-naik)),bawah,turun),akhir,balik);
-    const lengan=nilai(-2.3,-3.05,-.75,-.3), bilah=nilai(-.85,-1.15,1.8,1), condong=nilai(.3,-.3,.6,0);
+    const lengan=nilai(-2.3,-3.05,-.75,-.3), bilah=nilai(-.85,-1.15,1.66,1), condong=nilai(.3,-.3,.6,0);
     rig.rotation.x=condong; kn.rotation.set(lengan,0,0); kr.rotation.set(lengan,0,-.25);
     d.legs[0].rotation.x=-.75*turun; d.legs[1].rotation.x=.6*turun; rig.position.y-=.25*turun*(1-Math.max(0,balik));
     if(w){ w.scale.multiplyScalar(3.2); w.rotation.x=bilah-lengan-condong-1.15; } }

@@ -245,7 +245,7 @@ const CHARS = [
   {id:'kevin', name:'Kevin', role:'Api / Area', hp:100, dmg:2, range:14, cd:.42, skin:0x29232d, leg:0x25222b, shoe:0x1b1b20, shirt:0x2b2731, skill:'Hujan Bola Api', desc:'Bola api dari jauh.', lock:'Kalahkan bos Stage 3'},
   {id:'erling', name:'Erling', role:'Tank', hp:160, dmg:2, range:3.2, cd:.32, skin:0xe6e1d6, leg:0xd9d3c5, shoe:0xc9c2b2, shirt:0x4b86c9, skill:'Benteng Bintang', desc:'Nyawa paling tebal, pedang dan perisai.', lock:'Kalahkan bos Stage 4'},
   {id:'kenzo', name:'Kenzo', role:'Samurai Hitam', hp:100, dmg:2, range:3.8, cd:.19, skin:0x17161c, leg:0x17161c, shoe:0x101014, shirt:0x1c1b22, skill:'Tebasan Iaijutsu Maut', desc:'Katana cepat dengan serangan kritis.', lock:'Buka 4 karakter lain'},
-  {id:'kai', name:'Kai', role:'Pirate Swordsman', hp:110, dmg:2, range:3.6, cd:.22, skin:0xd99a6c, leg:0x1c1a1e, shoe:0xe8e4da, shirt:0x5a1420, skill:'Badai Samudra', desc:'Pendekar pedang bajak laut jarak dekat.'}
+  {id:'kai', lock:'Pancing dan dapatkan Ikan Legend untuk membuka', name:'Kai', role:'Pirate Swordsman', hp:110, dmg:2, range:3.6, cd:.22, skin:0xd99a6c, leg:0x1c1a1e, shoe:0xe8e4da, shirt:0x5a1420, skill:'Badai Samudra', desc:'Pendekar pedang bajak laut jarak dekat.'}
 ];
 // [CHECKPOINT MODULE: PROFIL]
 const BLOCKED_WORDS=['anjing','anjir','anj','bangsat','babi','kontol','memek','ngentot','goblok','tolol','bajingan','kampret','asu','jancok','perek','lonte','kafir','aseng','fuck','shit','bitch','nigger','nigga','asshole','retard','chink'];
@@ -261,10 +261,11 @@ const legenda=()=>isDevMode()||!!save.legend; // Developer: semua terbuka, progr
 function charOpen(id,asli){
   if(!asli&&isDevMode()) return true;
   const c = n => save.cleared.includes(n);
-  const rules = {dito:true, kai:true, eja:c(1), rahma:save.coins>=150, dori:save.maxCombo>=25, pigo:c(2), kevin:c(3), erling:c(4)};
+  const rules = {dito:true, kai:!!save.kaiBuka||['Ikan Emas Legendaris','Hiu Putih Mini','Paus Biru Mini','Naga Air Mini'].some(n=>(save.spesies||[]).includes(n)), eja:c(1), rahma:save.coins>=150, dori:save.maxCombo>=25, pigo:c(2), kevin:c(3), erling:c(4)};
   if (id==='kenzo') return ['eja','rahma','dori','pigo','kevin','erling'].filter(k=>rules[k]).length>=4;
   return !!rules[id];
 }
+if(save.char==='kai'&&!charOpen('kai')) save.char='dito';
 
 function buildChar(id){
   const C = CHARS.find(c=>c.id===id);
@@ -2314,8 +2315,8 @@ function maju(n){ const x=P.x,z=P.z, L=boss?Math.min(n,Math.max(0,jarak()-2)):n;
 function area(x,z,r,d,w,o){ cincin(x,z,r,w); burst(x,1,z,0xffffff,8,7); return kena(x,z,r,d,o); }
 function sabet(d,r,w,sz,o){ tebas(w,sz); if(boss&&jarak()<r) return hantam(d,o||{hs:4}); }
 const SKILL1={
-  kai(){ P.busy=4; P.inv=4.2; P.lock=P.an=0; kaiAksi(P.m,'surut',4);
-    [.6,1.6,2.6,3.4].forEach(t=>nanti(t,()=>{ bidik(30); const a=P.face,[x,z]=depan(3.5); SFX_KAI.tebas(); kaiTebas(P.x,P.z,a); area(x,z,3.4,15,'#00e5ff',{hs:3}); })); },
+  kai(){ P.busy=4; P.udara=4; P.inv=4.2; P.lock=P.an=0; kaiAksi(P.m,'surut',4);
+    [.6,1.6,2.6,3.4].forEach(t=>nanti(t,()=>{ if(Math.hypot(A.mx,A.mz)<.12) bidik(30); const a=P.face,[x,z]=depan(3.5); SFX_KAI.tebas(); kaiTebas(P.x,P.z,a); area(x,z,3.4,15,'#00e5ff',{hs:3}); })); },
   kenzo(){ sibuk(.3); maju(3); 0; sabet(65,4,'#e0102c',1.6); tebas('#14060a',1.3); },
   dito(){ sibuk(.35); maju(3.5); 0; sabet(60,4,'#ffa51f',1.6); },
   eja(){ sibuk(.4); gitar(196,.5); ulang(4,.08,i=>lempar(g=>{ ball(g,0xffe04a,.3,.22,.2,0,0,0,{glow:1.4}); box(g,0xffe04a,.08,.8,.08,.24,.4,0,{glow:1.4}); },P.face+(i-1.5)*.12,{kena:()=>{ hantam(20); 0; }})); },
@@ -2340,7 +2341,7 @@ const ULT={
   kai(){ P.busy=P.lock=3; P.an=0; P.inv=5.6; kaiAksi(P.m,'charge',3); SFX_KAI.charge(); kaiBadai(P.m,5.6);
     nanti(3,()=>{ P.busy=P.lock=2; bidik(40); kaiAksi(P.m,'hantam',2); });
     nanti(3.7,()=>{ const a=P.face,[x,z]=depan(4); SFX_KAI.hantam(); kaiHantam(x,z,a); G.hitstop=.16; G.guncang=1.3;
-      area(x,z,7,300,'#00e5ff',{hs:10,crit:1}); kaiPental(x,z,7); }); },
+      area(x,z,7,300,'#00e5ff',{hs:10,crit:1}); kaiPental(x,z,7); kaiSebar(P.x,P.z); area(P.x,P.z,10,0,'#14b8a6',{hs:2,noEn:1}); kaiPental(P.x,P.z,10); }); },
   kenzo(){ sibuk(1.3); P.inv=1.8; P.lompat=1; bidik(30); nanti(.75,()=>{ const p=P3(); P.x=p.x-Math.sin(P.face)*2; P.z=p.z-Math.cos(P.face)*2; tebas('#ff1f2e',3.4); pita(p.x,p.z-6,p.x,p.z+6,'#ff1f2e'); retak(p.x,p.z,7,0xff2a3c); 0; G.guncang=.7; area(p.x,p.z,5,280,'#ff1f2e',{hs:10,crit:1}); }); },
   dito(){ sibuk(2.4); P.inv=2.6; P.lompat=.5; ulang(11,.18,i=>{ bidik(40); maju(5); 0; 0; if(boss){ burst(P3().x,1.6,P3().z,0xffd23c,9,9); sabet(i<10?20:70,4.5,'#ffa51f',1.3,{hs:2,noEn:1}); } },.4); },
   eja(){ sibuk(3.4); P.inv=3.5; const a=P.face;
@@ -2485,11 +2486,11 @@ clearRun=function(){ token++; document.querySelectorAll('.fx-arena').forEach(e=>
 update=function(dt){
   if(!A.on) return ori.update(dt);
   if(G.slow>0){ G.slow-=dt; dt*=.3; } G.t+=dt;
-  ['cd','dcd','c1','c2','c3','busy','inv','an','lock','comboT','hurtBlink','ulangi','palu','hop','spin'].forEach(k=>P[k]=Math.max(0,(P[k]||0)-dt));
+  ['cd','dcd','c1','c2','c3','busy','inv','an','lock','comboT','hurtBlink','ulangi','palu','hop','spin','udara'].forEach(k=>P[k]=Math.max(0,(P[k]||0)-dt));
   P.cd2=P.c2; if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
   let x=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+stik.x, z=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0)+stik.y; const l=Math.hypot(x,z); if(l>1){ x/=l; z/=l; } A.mx=x; A.mz=z;
   const es=A.es>0; if(es){ A.es-=dt; if(A.es<=0) A.lantai.visible=false; }
-  const jalan=l>.12&&P.lock<=0&&P.an<=.12, v=(es?4.8:8)*(P.berat||1);
+  const jalan=l>.12&&(P.udara>0||(P.lock<=0&&P.an<=.12)), v=(es?4.8:8)*(P.berat||1);
   if(P.dash>0){ P.dash-=dt; P.x+=P.dir.x*30*dt; P.z+=P.dir.z*30*dt; pita(P.x0,P.z0,P.x,P.z,J[P.C.id][3]); P.x0=P.x; P.z0=P.z; }
   else if(jalan){ P.x+=x*v*dt; P.z+=z*v*dt; P.face=Math.atan2(x,z); }
   const bp=P3(), br=Math.hypot(bp.x,bp.z), ex=P.x-bp.x, ez=P.z-bp.z, ed=Math.hypot(ex,ez)||1; if(br>R-2){ bp.x*=(R-2)/br; bp.z*=(R-2)/br; }
@@ -2837,7 +2838,7 @@ function okMancing(){ siapPada=performance.now()+1500; selesaiMancing(); const t
 function tarik(){ if(!M||M.tahap!=='gigit') return; if(M.lawan){ M.lawan.p+=M.lawan.f[6][0]; return; } const jr=M.jarak===undefined?.5:M.jarak; let n=Math.pow(Math.random(),jr>.75?.7:jr<.33?1.4:1)*100, f=IKAN[0]; for(const i of IKAN){ if((n-=i[4])<0){ f=i; break; } }
   if(M.menang) f=M.menang; else if(f[6]){ M.lawan={f,p:.3,t:0}; lawanIkan(M); return; }
   const [nama,rar,w,koin,,sk]=f, ikan=group(M.g); M.sk=sk; if(f[6]&&nama!=='Ikan Emas Legendaris') bentukBesar(ikan,nama,w); ikan.scale.setScalar(sk); ikan.position.copy(M.ke); ball(ikan,w,.2,.32,.55,0,0,0,{glow:rar==='Legendary'?.35:.1}); cone(ikan,w,.28,.4,0,0,-.68,{},4).rotation.x=Math.PI/2; cone(ikan,w,.13,.3,0,.36,0,{},4); if(nama==='Ikan Badut') [-.12,.22].forEach(z=>ball(ikan,0xffffff,.215,.33,.07,0,0,z)); [-1,1].forEach(x=>ball(ikan,0x14100c,.04,.05,.05,x*.17,.08,.35));
-  M.ikan=ikan; M.rar=rar; M.tahap='dapat'; M.t=0; M.pelampung.visible=false; seru.hidden=true; save.coins+=koin; save.ikan=(save.ikan||0)+1; save.spesies=save.spesies||[]; if(!save.spesies.includes(nama)) save.spesies.push(nama); persist(); checkAch(); SFX.win();
+  M.ikan=ikan; M.rar=rar; M.tahap='dapat'; M.t=0; M.pelampung.visible=false; seru.hidden=true; save.coins+=koin; save.ikan=(save.ikan||0)+1; save.spesies=save.spesies||[]; if(!save.spesies.includes(nama)) save.spesies.push(nama); const kaiBaru=!save.kaiBuka&&['Ikan Emas Legendaris','Hiu Putih Mini','Paus Biru Mini','Naga Air Mini'].includes(nama); if(kaiBaru){ save.kaiBuka=true; setTimeout(()=>toast('⚓ Kai telah terbuka!',4),600); } persist(); checkAch(); SFX.win();
   cipratan(M.ke.x,M.ke.z,22,2); cincinAir(M.ke.x,M.ke.z,0xffffff,1.6,.7); noise(.4,.3,1100);
   M.hasil='<span class="ht">'+['Wah, dapat <b>'+nama+'</b>!','Keren! Dapat <b>'+nama+'</b>!','Mantap! <b>'+nama+'</b>!'][Math.random()*3|0]+'</span><small><span class="rar '+rar+'">'+rar+'</span> +'+koin+' koin</small><button class="sun" id="okIkan">Lanjut</button>'; bicara('Hup! Ikannya terangkat...'); tombolMancing(); }
 function tikMancing(now){ if(!M) return; if(!bolehMancing()||M.m!==preview) return selesaiMancing(); requestAnimationFrame(tikMancing); const dt=Math.max(0,Math.min(.05,(now-M.last)/1000)); M.last=now; M.t+=dt;
